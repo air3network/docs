@@ -1,25 +1,35 @@
 ---
-title: "Using Agentic Identity"
-description: "Delegate identity access to a specific agent, then verify the user's credentials for an approved task."
+title: "Using the Agent API"
+description: "Bind an agent to a user from your own backend, then verify the user's credentials for an approved task."
 ---
 
-AIR delegates identity access to a specific agent identity bound to the user's AIR Account. That lets the agent authenticate its own requests and verify the user's credentials for an approved task, using the scopes granted to that identity.
+The Agent APIs let your backend bind an agent identity to a user's AIR Account and act within the scopes the user approved. The agent can then authenticate its own requests and verify the user's credentials for an approved task.
 
-The agent here is the runtime or backend holding the bound key, rather than the model name or a message in chat. Identify its operator and the user it represents first; see [Plan your integration](/products/agents/integration-options).
+The agent here is the runtime or backend holding the bound key, rather than the model name or a message in chat. If your agent runs in an MCP-compatible client instead, see [Integrating AIR Agent MCP](/products/agents/integrating-air-agent-mcp).
 
-The flow has two stages: **delegation**, then **verification by the agent**. The receiving application decides which evidence it accepts and checks the result before granting access or a benefit. For endpoint fields and responses, use the [Agent APIs reference](/api-reference/agents/introduction).
+The flow has two stages: **delegation**, then **verification by the agent**. The receiving application decides which evidence it accepts and checks the result before granting access or a benefit. For headers, scopes, token lifetimes, and errors, use the [Agent APIs reference](/api-reference/agents/introduction).
 
 <Note>
-  This guide covers identity delegation. Wallet delegation for Web3 use cases is planned; an identity binding does not grant wallet signing or spending authority.
+  This guide covers identity delegation. Wallet delegation for Web3 use cases is planned; an identity binding does not grant wallet signing or spending authority. Fine-grained delegation credentials and user-bound proof handoff are also not yet released.
 </Note>
 
 ## Before you start
+
+Settle these questions for one concrete journey before you call the API:
+
+- **Who operates the agent, and whom does it represent?** They can be different parties. Record both, and identify the agent key the access is granted to.
+- **Who gives consent, and how is it withdrawn?** See [Ask for consent before binding](#ask-for-consent-before-binding) and [Manage bound agents](#manage-bound-agents).
+- **Which evidence does the receiving service need, and from which issuers?** If the user does not hold that credential yet, define an [issuance flow](/products/identity/issuing-credentials). Verification does not create missing evidence.
+- **Who checks the evidence?** Your backend can run the service's verification program, or the service can check the presentation itself.
+- **What happens on failure?** Decide what the service does when evidence is missing, expired, or insufficient.
+
+A user preference or a statement in chat is context, not an issuer-verified fact.
 
 For the partner-managed API route shown below, prepare:
 
 - A Partner ID and a partner login key with a published JWKS endpoint. See [SDK authentication](/get-started/authentication/sdk-auth).
 - AIR Kit installed in your frontend, with users signing in through [`login`](/get-started/authentication/login).
-- A defined consent journey. For the in-app partner binding route below, your product shows the user the agent and its requested scopes before calling the API. See [Ask for consent before binding](/products/agents/delegation-and-consent#ask-for-consent-before-binding).
+- A defined consent journey. For the in-app partner binding route below, your product shows the user the agent and its requested scopes before calling the API. See [Ask for consent before binding](#ask-for-consent-before-binding).
 - Agent keys enabled for your partner account. Otherwise, AIR API calls return `403 AGENT_KEYS_DISABLED`. Contact the AIR team to enable them and confirm environment access.
 
 The Agent APIs use two hosts. Use the pair for the same environment.
@@ -53,15 +63,36 @@ sequenceDiagram
 
 ## 1. Delegate to the agent identity
 
-### Through the AIR app
+### Through the AIR Agent Console
 
-The standard user journey is to approve the agent through the AIR app. The user chooses the agent they want to connect and approves identity access. The agent integration then uses the resulting supported identity binding.
+In the user-managed journey, the user approves the agent in the [AIR Agent Console](https://agents.air3.com). They sign in, review what the agent is asking for, and approve it. They revoke it there later.
 
-**AIR app link: coming soon.** Contact the AIR team for this connection flow.
+Agents that connect through AIR Agent MCP use this journey; see [Integrating AIR Agent MCP](/products/agents/integrating-air-agent-mcp). To request the approval from your own client, follow the console's [client integration guide](https://agents.air3.com/docs). The REST steps below are for the partner-managed route and do not apply to this journey.
 
 ### Within your application
 
 For a more integrated user experience, you can request access to the partner-managed delegation route. Your application owns the approval screen and binds the agent only after the user consents. The following examples document that route.
+
+#### Ask for consent before binding
+
+The partner bind request has no user-facing approval step. Your application owns consent, so before you bind an agent:
+
+1. Show the user which agent they are connecting, using the nickname you will bind it with.
+2. Explain each scope in plain language:
+
+   | Scope | Tell the user the agent can |
+   | --- | --- |
+   | `credentials.read` | See which credentials they hold, such as issuer and credential type. |
+   | `credentials.verify` | Check their credentials against a verification program and share the result, including any claims the program discloses. |
+   | `commerce.checkout` | Start a checkout with a supported merchant, which receives their AIR Account address. |
+
+3. Bind only the scopes the user approved, and keep a record of the approval.
+
+Ask again before adding scopes. A key's scopes are fixed at bind time, so bind a new key for the wider set and revoke the old one.
+
+Scopes limit what an agent can request from AIR. They don't express a per-merchant, per-claim, or per-action grant, and they don't replace the receiving application's own checks. For session and key lifetimes, see the [Agent APIs overview](/api-reference/agents/introduction#tokens-and-key-lifecycle).
+
+#### Bind the agent
 
 <Steps>
   <Step title="Get the user's approval and AIR Kit session">
@@ -261,7 +292,9 @@ Listing credentials is optional when you already know which program to run. It c
     - `fieldsToDisclose` can be omitted, `"*"`, or a list such as `["birthday", "documentType"]`. What each option returns depends on the credential format; see the [endpoint reference](/api-reference/agents/verify-credential-by-agent).
     - For SD-JWT programs, pass a `nonce` to bind the presentation to your challenge. It is required when the credential was issued with `cnf.jwk`.
 
-    Verification runs offchain. Before you pass a result to a merchant, see [What a verification result proves](/products/agents/how-it-works#what-a-verification-result-proves).
+    Verification runs offchain. Before you pass a result to a merchant, see [What a verification result proves](#what-a-verification-result-proves).
+
+    If the user doesn't hold the required credential, the result is `NotFound`. Verification never issues the missing credential; issuing is a separate integration owned by the issuer. See [Issuing credentials](/products/identity/issuing-credentials).
 
     A `502 CREDENTIAL_STORAGE_UNAVAILABLE` means storage was unavailable, not that the user lacks the credential.
   </Step>
@@ -269,10 +302,25 @@ Listing credentials is optional when you already know which program to run. It c
 
 The receiving service checks the supplied evidence under its agreed trust model and applies its own access or benefit rules. A successful identity check does not authorize additional disclosure, a purchase, or a payment.
 
+## What a verification result proves
+
+The `status` field tells your backend the outcome. A `Compliant` result includes an SD-JWT presentation: the issuer-signed JWT plus the disclosures the program requested. If you send a `nonce` and the credential was issued with `cnf.jwk`, it also includes a key-binding JWT tied to your challenge.
+
+A third party, such as a merchant, can check that presentation itself: the issuer signature, the disclosures, and the key-binding JWT when present. See [Verify SD-JWT on your backend](/products/identity/verify-sd-jwt), or run the same checks at the edge with [Know Your Agent (KYA) at the edge](/products/agents/edge-gating-cloudflare). The `status` field is not signed, so a recipient that receives only the status has to trust your backend's report.
+
+Decide with the receiving service which of the two it relies on, and how the handoff authenticates the agent-user relationship and records consent. Checking a credential's issuer signature establishes that claim. The recipient still needs the agreed evidence of who is presenting it and under what authority. For the trust models side by side, see [How Agentic Commerce Works](/technicals/architecture/how-agentic-commerce-works).
+
+<Note>
+  Programs that use [Iden3 credentials](/products/identity/iden3-credentials) (Advanced) return a different presentation. See the [endpoint reference](/api-reference/agents/verify-credential-by-agent).
+</Note>
+
 ## Merchant checkout handoff
 
-An existing [checkout session](/api-reference/agents/create-checkout-session) can carry the user's AIR Account identity to a supported merchant when the user has approved `commerce.checkout`. It is a merchant-scoped token, not wallet delegation. Checkout and payment follow their own integration and approvals.
+An existing [checkout session](/api-reference/agents/create-checkout-session) can carry the user's AIR Account identity to a supported merchant when the user has approved `commerce.checkout`. It is a merchant-scoped token, not wallet delegation. The token identifies the user and their AIR Account address; checkout and payment follow their own integration and approvals.
 
+The Agent APIs don't set spending caps. A spending limit only works if the payment or wallet integration enforces it, so decide whether a cap applies per purchase, per session, or over a period, and enforce it wherever money moves. A limit in one payment path doesn't protect a different path the agent can reach.
+
+Checkout through AIR Agent MCP is a separate path: a connected agent pays only for a purchase the user confirmed, within an amount the user approved with their passkey. See [Integrating AIR Agent MCP](/products/agents/integrating-air-agent-mcp).
 
 ## Manage bound agents
 
@@ -286,6 +334,8 @@ All key routes need `x-partner-id` and the user's `x-partner-access-token`. Rout
 | Revoke | [`DELETE /v2/auth/agent/keys/partner/{id}`](/api-reference/agents/revoke-agent-key) | Yes | Removes the key. New sessions for it fail. |
 
 Each user can have a limited number of agent keys. Binding past the limit returns `409 CONFLICT_REQUEST`.
+
+If your frontend manages agent keys in the user's own AIR Kit session instead, see the agent key methods in the [Web SDK reference](/api-reference/sdk-reference).
 
 ## Use a public key instead of an API key
 
@@ -311,5 +361,3 @@ The signature can be DER or IEEE P1363 (ES256), in standard base64 or base64url.
 - Create a session per operation, and don't cache agent JWTs beyond their 15-minute lifetime.
 - Rotate a key if it may have leaked. When the user disconnects the agent, rotate and then revoke the key so sessions already issued end too.
 - Send checkout JWTs only to the merchant named in their `aud`.
-
-For consent, disconnect flows, and how scopes relate to delegation credentials, see [Delegation and consent](/products/agents/delegation-and-consent).

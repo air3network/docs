@@ -1208,6 +1208,7 @@ body:not(:has(.docs-landing)) #content-area td {
 body:not(:has(.docs-landing)) #content-area td:first-child {
   color: var(--air-text-primary);
   font-weight: 600;
+  white-space: nowrap;
 }
 
 body:not(:has(.docs-landing)) card,

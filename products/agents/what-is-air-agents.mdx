@@ -1,33 +1,31 @@
 ---
-title: "What is AIR Agent"
-description: "Give an agent a recognized identity, link it to the user it represents, and verify the evidence needed for a request."
+title: "What is AIR Agent?"
+description: "Link an AI agent to your AIR Account so it can act for you with permissions you approve and access you can revoke."
 ---
 
-AIR Agent provides the identity layer for agents acting on a user's behalf. It connects an agent identity to the user's AIR Account with their approval, so an application can understand who is behind a request and check the relevant credentials.
+AIR Agent is identity and permission infrastructure that links an AI agent to the person it represents. With your approval, it binds the agent to your AIR Account, so the agent can show whom it represents, present the proofs you approve, and check out the purchases you confirm.
 
-An agent might be a personal assistant, a chatbot embedded in an application, or software the user runs themselves. The integration starts by identifying that agent, its operator, and the user whose identity it will use.
+An agent might be a personal assistant, a chatbot inside an application, or software you run yourself. Without a recognized identity, a business receives an anonymous automated request and cannot establish whom it represents.
 
-## Three things to establish
+## Key features
 
-| Question | What supplies the answer |
-| --- | --- |
-| **Which agent is making the request?** | The agent identity, represented in the current Agent APIs by a bound key and its authenticated session. |
-| **Whom does it represent, and what may it access?** | The link to the user's AIR Account, their consent, and the bound scopes. |
-| **Does the user qualify for this interaction?** | Credentials from accepted issuers, checked against the receiving application's verification rules. |
+- **Agentic identity:** each agent gets its own identity, bound to the person it represents, with permissions that person approved. See [What is Agentic Identity?](/products/agents/what-is-agentic-identity).
+- **Agentic commerce:** an agent can find a product, present a proof of your membership or eligibility, and check out after you approve the amount and confirm the exact purchase. See [What is Agentic Commerce?](/products/agents/what-is-agentic-commerce).
+- **AIR Agent MCP:** the connection you add to the agent you already use. It gives the agent the AIR tools it needs to act for you.
+- **AIR Agent Console:** where you sign in, review what an agent is asking for, approve or deny it, and remove it later, at [agents.air3.com](https://agents.air3.com).
 
-These are separate decisions. Authenticating an agent does not itself establish a user's eligibility, and a verified membership does not authorize a purchase.
+## Who decides what
 
-## Delegation, then verification
+You decide which agents act for you and what each one may do. The agent carries out the task within those permissions. The business receiving the request decides which evidence it accepts and which access, price, or benefit that evidence qualifies you for.
 
-The user first approves identity access for the chosen agent. The agent can then use that access to verify the user's credentials for the task. The receiving application decides what evidence it accepts and how to apply the result.
+These stay separate decisions. Recognizing an agent does not establish that you qualify for a benefit, and a verified membership does not authorize a purchase.
 
-Your integration defines the source of the claims, the consent journey, and which participant checks the evidence. Start with [Plan your integration](/products/agents/integration-options), then follow [Using Agentic Identity](/products/agents/partner-agent-api).
+## Next steps
+
+- **You use an agent:** follow [Connecting your agent](/products/agents/trying-air-agent-mcp), then [Buying with your agent](/products/agents/buying-with-your-agent).
+- **You run a site, store, or service:** explore the [use cases](/products/agents/use-cases) for gating access and serving customers who shop through agents. To enforce [Agent Gating](/products/agents/use-cases#agent-gating-kya) before requests reach your site, see [Know Your Agent (KYA) at the edge](/products/agents/edge-gating-cloudflare), which gates or triages agents in a Cloudflare Worker.
+- **You build an agent:** see [Integrating AIR Agent MCP](/products/agents/integrating-air-agent-mcp), or call AIR from your own backend with [Using the Agent API](/products/agents/partner-agent-api).
 
 <Note>
-  AIR Agent currently focuses on identity delegation. Wallet delegation for Web3 use cases is planned. Identity access does not grant wallet signing or spending authority.
+  Wallet delegation for Web3 use cases is planned. Connecting an agent does not let it sign wallet transactions or move assets in your AIR Money smart account.
 </Note>
-
-## What you can build
-
-- **[Agent Gating](/products/agents/agent-gating):** apply access rules using the agent-user relationship and accepted identity evidence. To enforce them before requests reach your site, see [Know Your Agent (KYA) at the edge](/products/agents/edge-gating-cloudflare), which gates or triages agents in a Cloudflare Worker.
-- **[Agentic Commerce](/products/agents/offers-for-agents):** let an agent present user-approved membership or eligibility to obtain relevant benefits, such as a discount.
