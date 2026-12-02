@@ -3,14 +3,7 @@ title: "Connecting your agent"
 description: "Add AIR Agent MCP to the agent you already use, sign in with your AIR Account, and approve what the agent can do for you."
 ---
 
-AIR Agent MCP connects the agent you already use to your AIR Account, so it can act for you: see which credentials you hold, share a proof when a business asks, and check out a purchase you confirm. You connect each agent once.
-
-The connection has two parts:
-
-- **AIR Agent MCP** is what you add to your agent. It gives the agent the tools it needs to act for you.
-- **The AIR Agent Console** is where you sign in, see what the agent is asking for, and approve or deny it. You also [disconnect an agent](#disconnect-an-agent) there.
-
-AIR Agent MCP uses OAuth, the standard way to let an app act for you without sharing your password or an API key. After you add it, your agent shows a sign-in card. Selecting it takes you to the [AIR Agent Console](https://agents.air3.com), where you sign in with your AIR Account and approve what the agent can do.
+Connect your agent to your AIR Account to see which credentials you hold and share proofs you approve. If you enable shopping, the same agent can find products and check out a purchase you confirm.
 
 ## Before you start
 
@@ -72,32 +65,22 @@ Follow the steps for your agent.
     Custom connectors in ChatGPT need a paid plan. On Business and Enterprise plans, an admin may need to allow Developer mode.
   </Tab>
   <Tab title="Other agents">
-    <Steps>
-      <Step title="Add AIR Agent MCP to your agent">
-        Add a remote MCP server that uses the Streamable HTTP transport, with the server URL `https://agents.mcp.air3.com`. AIR Agent MCP uses OAuth, so your agent finds the sign-in on its own. You don't need an API key.
-      </Step>
-      <Step title="Sign in and approve">
-        Your agent shows a sign-in card or prompt for AIR Agent MCP. Select it, or start the connection from your agent, to open the AIR Agent Console at [agents.air3.com](https://agents.air3.com). Sign in with your AIR Account, review the permissions the agent is asking for, and approve.
-      </Step>
-      <Step title="Check the connection">
-        Ask your agent "What AIR tools do you have?" The connection works when your agent lists them.
-      </Step>
-    </Steps>
+    Add a remote MCP server using Streamable HTTP and paste the server URL. Choose OAuth if your client asks how to sign in.
   </Tab>
 </Tabs>
 
 ## What you approve
 
-When you select the sign-in card, the [AIR Agent Console](https://agents.air3.com) shows who is asking and which permissions the agent will get. You can clear the optional checkout permission, then approve or deny the request.
+Open the sign-in prompt from your agent. In the [AIR Agent Console](https://agents.air3.com), sign in with your AIR Account and review the requested permissions. You can clear the optional checkout permission before approving or deny the connection. If your agent shows a short code, use the [device sign-in steps](#if-your-agent-shows-a-code).
 
 | Permission | What it lets your agent do | Your choice |
 | --- | --- | --- |
 | Confirm who you are | Know which AIR Account it acts for. | Always included |
 | See which credentials you hold | List the credentials in your AIR Account, such as a membership. | Always included |
 | Verify your credentials | Share a proof from a credential, such as a membership tier, after you agree to each one. | Always included |
-| Check out purchases for you | Complete a checkout after you confirm the exact purchase. | Optional. You can clear it. |
+| Check out purchases for you | Search supported merchants for products and pay for an order after you confirm it. | Optional. You can clear it. |
 
-If you clear the checkout permission, your agent cannot complete a checkout for you. To add the permission later, connect the agent again and approve it.
+You can use credentials with checkout turned off. To enable shopping later, connect the agent again and approve the checkout permission.
 
 <Warning>
   Approve a request only if you started it yourself and are expecting it. The console labels an agent's name as not verified by AIR, because the agent reports its own name.
@@ -115,11 +98,9 @@ Enter a code only from something you are setting up right now. Never enter a cod
 
 ## Try it
 
-Once your agent is connected, ask it:
+Start a chat with your connected agent. In ChatGPT, select the connector from the **+** menu. Ask, “Which credentials do I hold in my AIR Account?” This works with either permission choice.
 
-- "What AIR tools do you have?"
-- "Which credentials do I hold in my AIR Account?"
-- "Find me wireless earbuds under $150." Then follow [Buying with your agent](/products/agents/buying-with-your-agent).
+If you enabled **Check out purchases for you**, try “Find me wireless earbuds under $150.” Follow [Buying with your agent](/products/agents/buying-with-your-agent) to compare the options and place an order.
 
 ## What a connection does not do
 
