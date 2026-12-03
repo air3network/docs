@@ -4,6 +4,10 @@ sidebarTitle: "KYA at the edge (Cloudflare)"
 description: "Put a Cloudflare Worker in front of your site that verifies the AIR credential an agent presents, then gates content or triages callers before requests reach your origin."
 ---
 
+<Callout icon="flask" color="#FFC107">
+  **Experimental.** KYA at the edge is an early feature. The verification flow, endpoints, and example repository may change without notice, so test carefully before you rely on it in production.
+</Callout>
+
 Know Your Agent (KYA) is the receiving side of AIR Agent. When an agent visits your site on a user's behalf, it can carry a proof of what the user holds, such as a membership tier. Your site checks that proof and decides what the agent gets.
 
 This guide shows how to do that check at the edge, with a Cloudflare Worker in front of any existing site. Your origin does not change except to read one header.
