@@ -1,29 +1,48 @@
 ---
-title: "AIR Agent use cases: buying, gating, and connecting agents"
+title: "AIR Agent use cases for users and businesses"
 sidebarTitle: "Use cases"
-description: "Explore how agents buy for customers, how services gate agent access, and how products connect agents for their users."
+description: "See how people buy and get personalized offers through their agents, and how businesses sell to agents, gate agent access, and connect agents for their users."
 ---
 
-When an agent acts for a user, the receiving service needs to understand who is behind the request and what the user allowed. AIR Agent supports three use cases.
+AIR Agent works on both sides of an agent's request: the person the agent acts for, and the business that receives the request. Choose the side that fits you.
+
+<Tabs sync={false}>
+  <Tab title="AIR Agent for users" id="for-users" icon="user">
 
 ## Buying with agents
 
-One of the primary use cases for AIR Agent is a personal AI assistant, or agent, that helps a person complete a purchase. The person says what they need. The agent finds and compares options across merchants, presents a proof of membership when a merchant asks, and prepares the checkout. The person approves the amount and confirms the purchase.
-
-### For buyers
+A personal AI assistant, or agent, can help you complete a purchase. You say what you need. The agent finds and compares options across merchants and prepares the checkout. You approve the amount and confirm the purchase.
 
 An agent can take on the parts of shopping that take time:
 
 - **Comparing across merchants:** it searches the merchants it can check out at and compares options, prices, and terms against your stated preferences.
 - **Watching prices:** many agents can run scheduled tasks, such as checking a price every day and reporting back to you. A purchase still waits for your approval and confirmation.
-- **Member prices:** when a merchant asks, and after you agree, the agent presents a proof of your loyalty tier or membership. The merchant decides whether a member price applies.
 - **Checking out without sharing your card:** you approve the amount with your passkey on a page the agent links to. The agent never sees your card number.
 
 **Example:** You ask your agent for wireless earbuds under $150. It compares the options it finds and asks for your delivery details. It sends you a link to approve the amount with your passkey, shows you the checkout summary, and pays only after you confirm.
 
 For the steps, follow [Buying with your agent](/products/agents/buying-with-your-agent).
 
-### For merchants
+## Accessing personalized offers
+
+Your agent can get you prices and benefits meant for you, without handing over your full profile.
+
+- **Member prices:** when a merchant asks, and after you agree, the agent presents a proof of your loyalty tier or membership. The merchant decides whether a member price applies.
+- **Travel upgrades and member rates:** a booking agent can ask for a member rate or an upgrade using your loyalty status. Your preferences, such as seat choice, help the agent choose options. See the [agent booking demo](https://demo.air3.com/demo/agent-booking).
+- **Offers that come to you:** instead of searching store by store, you describe what you need, and your agent publishes a request you approve. Merchants reply with private offers that only your agent can read, and your budget stays private. To try it, follow [Submitting your intent](/products/agents/submitting-your-intent). [Intent Network](/products/agents/what-is-intent-network) is in closed beta, so you can [join the waitlist](https://waitlist.intentnetwork.io).
+
+**Example:** You ask your agent for a hotel near Tokyo Station with free cancellation. Hotels reply with private offers. One hotel offers a lower rate to Gold members and asks for proof. Your agent tells you what the hotel requested, and shares the proof only after you approve.
+
+You choose what your agent may share. You can review and revoke its permissions in the [AIR Agent Console](https://agents.air3.com). Revoking an agent does not cancel purchases it already completed or withdraw proofs it already shared.
+
+## Next steps
+
+Start with [Connecting your agent](/products/agents/trying-air-agent-mcp). To learn how an agent is tied to you and what its permissions mean, read [What is Agentic Identity?](/products/agents/what-is-agentic-identity)
+
+  </Tab>
+  <Tab title="AIR Agent for businesses" id="for-businesses" icon="store">
+
+## Selling to agents
 
 Customers who shop through an agent arrive with a stated need rather than through a search result or an advertisement. With AIR, you can recognize the person behind the agent and apply the benefits they qualify for. You own the offer rules.
 
@@ -40,7 +59,7 @@ To design the handoff, agree which issuers and claims you accept, and whether yo
 
 To respond to a buyer's stated request with an offer, see [What is Intent Network?](/products/agents/what-is-intent-network) It is in closed beta, and merchants can [join the waitlist](https://waitlist.intentnetwork.io).
 
-## Gating Agents with KYA
+## Gating agents with KYA
 
 Know Your Agent (KYA) is the check a service runs before it serves an agent: which agent is this, whom does it represent, and does that person qualify. Agent Gating applies the answer to an access decision, so your service does not have to treat every automated request as anonymous.
 
@@ -76,4 +95,7 @@ In both journeys, the user sees which agent they are connecting and what it may 
 
 ## Next steps
 
-If you use an agent, start with [Connecting your agent](/products/agents/trying-air-agent-mcp). If you build an agent that runs in a client that supports the Model Context Protocol (MCP), start with [Integrating AIR Agent MCP](/products/agents/integrating-air-agent-mcp). To call AIR from your own backend, follow [Using the Agent API](/products/agents/partner-agent-api). [Talk to the AIR team](https://air3.com/partner-with-us) if you need help scoping a journey.
+If you build an agent that runs in a client that supports the Model Context Protocol (MCP), start with [Integrating AIR Agent MCP](/products/agents/integrating-air-agent-mcp). To call AIR from your own backend, follow [Using the Agent API](/products/agents/partner-agent-api). To gate agents before they reach your site, follow [Know Your Agent (KYA) at the edge](/products/agents/edge-gating-cloudflare). [Talk to the AIR team](https://air3.com/partner-with-us) if you need help scoping a journey.
+
+  </Tab>
+</Tabs>

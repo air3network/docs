@@ -1056,7 +1056,7 @@
     },
     {
       "source": "/agentic-identity/delegation-and-consent",
-      "destination": "/products/agents/use-cases#connecting-agents-for-your-users"
+      "destination": "/products/agents/use-cases#for-businesses"
     },
     {
       "source": "/agentic-identity/use-cases",
@@ -1064,7 +1064,7 @@
     },
     {
       "source": "/agentic-identity/offers-for-agents",
-      "destination": "/products/agents/use-cases#buying-with-agents"
+      "destination": "/products/agents/use-cases#for-businesses"
     },
     {
       "source": "/agentic-identity/integration-options",
@@ -1080,19 +1080,19 @@
     },
     {
       "source": "/products/agents/offers-for-agents",
-      "destination": "/products/agents/use-cases#buying-with-agents"
+      "destination": "/products/agents/use-cases#for-businesses"
     },
     {
       "source": "/products/agents/agent-gating",
-      "destination": "/products/agents/use-cases#agent-gating-kya"
+      "destination": "/products/agents/use-cases#for-businesses"
     },
     {
       "source": "/products/agents/buying-with-agents",
-      "destination": "/products/agents/use-cases#buying-with-agents"
+      "destination": "/products/agents/use-cases#for-users"
     },
     {
       "source": "/products/agents/delegation-and-consent",
-      "destination": "/products/agents/use-cases#connecting-agents-for-your-users"
+      "destination": "/products/agents/use-cases#for-businesses"
     },
     {
       "source": "/products/agents/integration-options",
