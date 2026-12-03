@@ -316,13 +316,6 @@
                     ]
                   }
                 ]
-              },
-              {
-                "group": "Looking ahead",
-                "pages": [
-                  "products/agents/beyond-agents"
-                ],
-                "hidden": true
               }
             ]
           },
