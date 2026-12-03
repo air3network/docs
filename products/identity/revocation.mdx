@@ -55,7 +55,7 @@ Keep `ADMIN_API_KEY` on your servers. Never call admin routes from a browser.
   </Step>
 </Steps>
 
-`GET /revocation-status/:nonce` reflects a revocation as soon as you make it. Register this route with AIR as `revocationStatusApiUrl` so verification programs that enable issuer revocation checks can use it.
+`GET /revocation-status/:nonce` reflects a revocation as soon as you make it. Register this route with AIR as `revocationStatusApiUrl`, without the `/:nonce` part (`https://issuer.example.com/revocation-status`; AIR appends `/{nonce}`), so verification programs that enable issuer revocation checks can use it.
 
 To change a credential, such as a tier upgrade, revoke the old one and issue a new one.
 

@@ -152,7 +152,9 @@ serves a different purpose from issuer application records. See
    are self-serve for SD-JWT issuers.
 2. **Register the endpoint URLs.** Configure `availableVcApiUrl` and `issueVcApiUrl`
    to point to `POST /available-vc` and `POST /issue-vc` on your backend, and
-   `revocationStatusApiUrl` to its `GET /revocation-status/:nonce` route.
+   `revocationStatusApiUrl` to its `GET /revocation-status/:nonce` route without
+   the `/:nonce` part (`https://issuer.example.com/revocation-status`). AIR
+   appends `/{nonce}` itself.
 3. **Match the issuer API key.** Register the backend's `API_KEY` with AIR.
    AIR sends it as `x-api-key`; keep it out of browser code.
 4. **Register the public JWKS URL.** Its keys must match the Partner JWT signing
