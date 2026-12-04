@@ -1,0 +1,136 @@
+---
+title: "Enabling AIR Agent MCP"
+description: "Add AIR Agent MCP to the agent you already use, sign in with your AIR Account, and approve what the agent can do for you."
+---
+
+Connect your agent to your AIR Account to see which credentials you hold and share proofs you approve. If you enable shopping, the same agent can find products and check out a purchase you confirm.
+
+## Before you start
+
+You need:
+
+- An AIR Account.
+- An agent that supports custom connectors or the Model Context Protocol (MCP).
+
+## Add AIR Agent MCP to your agent
+
+Every agent uses the same server URL.
+
+<Note>
+  AIR Agent MCP is currently in closed beta testing. We will update this page with the server URL once it is available.
+</Note>
+
+Follow the steps for your agent.
+
+<Tabs>
+  <Tab title="Grok">
+    <Steps>
+      <Step title="Ask Grok to connect">
+        In a Grok chat, ask Grok to connect to AIR Agent MCP at the server URL. Grok adds the connector for you. You can also add it by hand at [grok.com/connectors](https://grok.com/connectors).
+      </Step>
+      <Step title="Sign in and approve">
+        Grok shows a sign-in card for AIR Agent MCP. Select it to open the AIR Agent Console at [agents.air3.com](https://agents.air3.com). Sign in with your AIR Account, review the permissions the agent is asking for, and approve.
+      </Step>
+      <Step title="Check the connection">
+        In a chat, ask "What AIR tools do you have?" The connection works when your agent lists them.
+      </Step>
+    </Steps>
+  </Tab>
+  <Tab title="Muse">
+    <Steps>
+      <Step title="Add AIR Agent MCP to Muse">
+        Open **Settings**, then **Connectors**, and choose **Add custom connector**. Paste the server URL.
+      </Step>
+      <Step title="Sign in and approve">
+        Muse shows a sign-in card for AIR Agent MCP. Select it to open the AIR Agent Console at [agents.air3.com](https://agents.air3.com). Sign in with your AIR Account, review the permissions the agent is asking for, and approve.
+      </Step>
+      <Step title="Check the connection">
+        In a chat, ask "What AIR tools do you have?" The connection works when your agent lists them.
+      </Step>
+    </Steps>
+  </Tab>
+  <Tab title="ChatGPT">
+    <Steps>
+      <Step title="Add AIR Agent MCP to ChatGPT">
+        Open **Settings**, then **Plugins**, click **Add**, and choose **MCP Server**. Enter a name, such as `air3`, and the server URL.
+      </Step>
+      <Step title="Sign in and approve">
+        ChatGPT shows a sign-in card for AIR Agent MCP. Select it to open the AIR Agent Console at [agents.air3.com](https://agents.air3.com). Sign in with your AIR Account, review the permissions the agent is asking for, and approve.
+      </Step>
+      <Step title="Check the connection">
+        In a chat, pick the connector from the **+** menu, then ask "What AIR tools do you have?" The connection works when your agent lists them.
+      </Step>
+    </Steps>
+
+    Custom connectors in ChatGPT need a paid plan. On Business and Enterprise plans, an admin may need to allow Developer mode.
+  </Tab>
+  <Tab title="Other agents">
+    Add a remote MCP server using Streamable HTTP and paste the server URL. Choose OAuth if your client asks how to sign in.
+  </Tab>
+</Tabs>
+
+## What you approve
+
+Open the sign-in prompt from your agent. In the [AIR Agent Console](https://agents.air3.com), sign in with your AIR Account and review the requested permissions. You can clear the optional checkout permission before approving or deny the connection. If your agent shows a short code, use the [device sign-in steps](#if-your-agent-shows-a-code).
+
+| Permission | What it lets your agent do | Your choice |
+| --- | --- | --- |
+| Confirm who you are | Know which AIR Account it acts for. | Always included |
+| See which credentials you hold | List the credentials in your AIR Account, such as a membership. | Always included |
+| Verify your credentials | Share a proof from a credential, such as a membership tier, after you agree to each one. | Always included |
+| Check out purchases for you | Search supported merchants for products and pay for an order after you confirm it. | Optional. You can clear it. |
+
+You can use credentials with checkout turned off. To enable shopping later, connect the agent again and approve the checkout permission.
+
+<Warning>
+  Approve a request only if you started it yourself and are expecting it. The console labels an agent's name as not verified by AIR, because the agent reports its own name.
+</Warning>
+
+## If your agent shows a code
+
+Some agents run in a terminal or on a remote machine and can't open a browser for you. They show a short code instead.
+
+1. Open [agents.air3.com/device](https://agents.air3.com/device).
+2. Enter the code. It has 8 letters and numbers.
+3. Sign in, review the request, and approve.
+
+Enter a code only from something you are setting up right now. Never enter a code that someone sent you.
+
+## Try it
+
+Start a chat with your connected agent. In ChatGPT, select the connector from the **+** menu. Ask, “Which credentials do I hold in my AIR Account?” This works with either permission choice.
+
+If you enabled **Check out purchases for you**, try “Find me wireless earbuds under $150.” Follow [Buying with AIR Agent MCP](/products/agents/buying-with-your-agent) to compare the options and place an order.
+
+## What a connection does not do
+
+- **It does not share your whole profile.** Your agent shares a proof only after you agree to that one, and it never sees your card number.
+- **It does not let your agent spend without asking.** Your agent pays only after you confirm one specific purchase.
+- **It is not permanent.** Access lasts until you disconnect the agent.
+
+## Disconnect an agent
+
+Disconnect an agent when you stop using it, when you don't recognize it, or when you lose the device it runs on.
+
+<Steps>
+  <Step title="Open the AIR Agent Console">
+    Go to [agents.air3.com](https://agents.air3.com) and sign in with your AIR Account.
+  </Step>
+  <Step title="Find the agent">
+    Open your list of agents at [agents.air3.com/agents](https://agents.air3.com/agents). Each connection you approved appears as its own agent.
+
+    If two agents look alike, ask the agent you want to keep for its public key. The console shows the first and last six characters of each agent's key, so you can match them.
+  </Step>
+  <Step title="Revoke it">
+    Revoke the agent. From then on, AIR refuses requests from that agent.
+  </Step>
+  <Step title="Remove the connection from your agent">
+    In your agent's connector settings, remove or disconnect AIR Agent MCP. This stops the agent from trying to use a connection that no longer works.
+  </Step>
+</Steps>
+
+Revoking one agent does not affect your other agents, your AIR Account, or your credentials. It does not reverse a completed purchase or recall a proof you already shared.
+
+To use the agent again, connect it and approve it as you did the first time. Connecting again creates a new agent in the console, and your account has a limited number of agent slots, so revoke the agents you no longer use.
+
+For what the permissions mean and how an agent is bound to you, read [What is Agentic Identity?](/products/agents/what-is-agentic-identity).

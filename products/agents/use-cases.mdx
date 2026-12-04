@@ -1,27 +1,101 @@
 ---
-title: "AIR Agent use cases"
+title: "AIR Agent use cases for users and businesses"
 sidebarTitle: "Use cases"
-description: "Explore identity-based Agent Gating and Agentic Commerce for agents acting on behalf of users."
+description: "See how people buy and get personalized offers through their agents, and how businesses sell to agents, gate agent access, and connect agents for their users."
 ---
 
-When an agent acts for a user, the receiving service needs to understand the relationship and the evidence behind the request. AIR's identity flow supports two starting points.
+AIR Agent works on both sides of an agent's request: the person the agent acts for, and the business that receives the request. Choose the side that fits you.
 
-## Agent Gating
+<Tabs>
+  <Tab title="AIR Agent for users" id="for-users" icon="user">
 
-Use an authenticated agent-user relationship and accepted credentials to decide which requests can access your service. Apply your own access rules, quotas, and abuse controls to reduce anonymous misuse and protect member-only or limited benefits.
+## Buying with agents
 
-Read [Agent Gating](/products/agents/agent-gating) for the checks and an example. To build it, follow [Know Your Agent (KYA) at the edge](/products/agents/edge-gating-cloudflare): a Cloudflare Worker that verifies the agent's proof and gates or triages requests before they reach your site.
+A personal AI assistant, or agent, can help you complete a purchase. You say what you need. The agent finds and compares options across merchants and prepares the checkout. You approve the amount and confirm the purchase.
 
-## Agentic Commerce
+An agent can take on the parts of shopping that take time:
 
-Let an agent carry user-approved membership or eligibility into a merchant interaction. The merchant checks the evidence and applies the relevant price, discount, or entitlement.
+- **Comparing across merchants:** it searches the merchants it can check out at and compares options, prices, and terms against your stated preferences.
+- **Watching prices:** many agents can run scheduled tasks, such as checking a price every day and reporting back to you. A purchase still waits for your approval and confirmation.
+- **Checking out without sharing your card:** you approve the amount with your passkey on a page the agent links to. The agent never sees your card number.
 
-### Membership pricing
+**Example:** You ask your agent for wireless earbuds under $150. It compares the options it finds and asks for your delivery details. It sends you a link to approve the amount with your passkey, shows you the checkout summary, and pays only after you confirm.
 
-An accepted loyalty credential can qualify a customer for a member benefit through their agent. The identity check establishes eligibility; ordering and payment require their own authority.
+For the steps, follow [Buying with AIR Agent MCP](/products/agents/buying-with-your-agent).
 
-Read [Agentic Commerce](/products/agents/offers-for-agents) for member discounts, travel benefits, and relevant offers.
+## Accessing personalized offers
 
-## Choose your next step
+Your agent can get you prices and benefits meant for you, without handing over your full profile.
 
-Identify the agent, its operator, the consenting user, and the receiving service in [Plan your integration](/products/agents/integration-options). Then follow the two stages in [Using Agentic Identity](/products/agents/partner-agent-api): delegation and verification.
+- **Member prices:** when a merchant asks, and after you agree, the agent presents a proof of your loyalty tier or membership. The merchant decides whether a member price applies.
+- **Travel upgrades and member rates:** a booking agent can ask for a member rate or an upgrade using your loyalty status. Your preferences, such as seat choice, help the agent choose options. See the [agent booking demo](https://demo.air3.com/demo/agent-booking).
+- **Offers that come to you:** instead of searching store by store, you describe what you need, and your agent publishes a request you approve. Merchants reply with private offers that only your agent can read, and your budget stays private. To try it, follow [Submitting buying intent](/products/agents/submitting-your-intent). [Intent Network](/products/agents/what-is-intent-network) is in closed beta, so you can [join the waitlist](https://waitlist.intentnetwork.io).
+
+**Example:** You ask your agent for a hotel near Tokyo Station with free cancellation. Hotels reply with private offers. One hotel offers a lower rate to Gold members and asks for proof. Your agent tells you what the hotel requested, and shares the proof only after you approve.
+
+You choose what your agent may share. You can review and revoke its permissions in the [AIR Agent Console](https://agents.air3.com). Revoking an agent does not cancel purchases it already completed or withdraw proofs it already shared.
+
+## Next steps
+
+Start with [Enabling AIR Agent MCP](/products/agents/trying-air-agent-mcp). To learn how an agent is tied to you and what its permissions mean, read [What is Agentic Identity?](/products/agents/what-is-agentic-identity)
+
+  </Tab>
+  <Tab title="AIR Agent for businesses" id="for-businesses" icon="store">
+
+## Selling to agents
+
+Customers who shop through an agent arrive with a stated need rather than through a search result or an advertisement. With AIR, you can recognize the person behind the agent and apply the benefits they qualify for. You own the offer rules.
+
+- **Member prices and discounts:** an accepted Gold-tier credential can qualify a customer for a member price. You need the eligibility evidence for that benefit, not the customer's full membership history.
+- **Travel and other entitlements:** a booking agent can request a member rate or an upgrade using accepted loyalty status. Preferences such as seat choice help the agent choose options, while credentials establish eligibility. See the [agent booking demo](https://demo.air3.com/demo/agent-booking).
+- **Offers during discovery:** you can make an offer available while an agent compares products. For a first-purchase discount, agree how first-time eligibility is established and how one-time use is tracked.
+
+Verifying eligibility and paying are separate steps. After the customer chooses, the purchase completes in one of two ways:
+
+- **The agent checks out for the customer.** The customer approved the checkout permission, approves the amount with their passkey, and confirms the exact purchase.
+- **The customer pays on your checkout page.** The agent hands over the page and the agreed total, and the customer pays there.
+
+To design the handoff, agree which issuers and claims you accept, and whether you check the agent's presentation yourself or trust an agreed backend result. See [What a verification result proves](/products/agents/partner-agent-api#what-a-verification-result-proves) and [Merchant checkout handoff](/products/agents/partner-agent-api#merchant-checkout-handoff).
+
+To respond to a buyer's stated request with an offer, see [What is Intent Network?](/products/agents/what-is-intent-network) It is in closed beta, and merchants can [join the waitlist](https://waitlist.intentnetwork.io).
+
+## Gating agents with KYA
+
+Know Your Agent (KYA) is the check a service runs before it serves an agent: which agent is this, whom does it represent, and does that person qualify. Agent Gating applies the answer to an access decision, so your service does not have to treat every automated request as anonymous.
+
+| Check | Why it matters |
+| --- | --- |
+| **Agent identity** | Authenticate the agent making the request under the agreed integration. |
+| **User relationship and consent** | Establish the AIR Account it represents and the identity access the user approved. |
+| **Accepted user claims** | Verify the membership, account standing, or other eligibility your service requires, using issuers you trust. |
+| **Access policy** | Decide which actions that evidence permits, and apply quotas, rate limits, and risk checks. |
+
+A valid agent key establishes authenticated access; it does not prove that every request is benign. A verified membership can support an access or price decision, but it does not show that the agent will behave well, and placing an order needs separate authority. Combine the claims you check with observed behavior.
+
+**Example:** A publisher lets agents retrieve content for eligible members. The user approves identity access for their assistant, which verifies membership under the publisher's accepted program. The publisher checks the evidence and grants only the access its policy allows.
+
+- **Without valid evidence,** a request can be declined, sent to a user approval flow, or given limited access. Handle a missing credential and a verification-service failure as separate outcomes.
+- **For scarce actions,** such as reward claims or reservations, enforce limits per account. A customer who binds several agent keys does not get a new quota for each key.
+- **To reduce abuse,** ask only for the facts the gate needs, using selective disclosure where the credential supports it. Apply per-user and per-agent limits. Revoking an agent binding and banning a user from your service are separate controls, and you own your ban policy.
+
+To run these checks before a request reaches your origin, follow [Know Your Agent (KYA) at the edge](/products/agents/edge-gating-cloudflare), which gates or triages callers in a Cloudflare Worker. Define the issuers and claims you accept in a verification program.
+
+## Connecting agents for your users
+
+Use this when your product connects an agent for its users.
+
+**Example:** A travel app lets a customer connect a booking assistant. The app shows which agent is being connected and what it may do, and the customer approves. The assistant can then present a proof of the customer's loyalty tier, and the merchant decides whether a member rate applies. Booking a non-refundable room needs a further approval, and the customer can remove the assistant at any time.
+
+| Journey | Who shows the approval | Use it when |
+| --- | --- | --- |
+| **AIR Agent Console** | AIR. The user signs in at [agents.air3.com](https://agents.air3.com), sees who is asking and what the agent may do, and approves or denies. They revoke the agent there too. | Your agent connects through AIR Agent MCP, or your own client requests approval with the console's [client integration guide](https://agents.air3.com/docs). |
+| **Within your application** | You. Your product shows the approval screen, and your backend binds the agent through the Agent APIs. | Your product already signs users in with AIR Kit and manages the connected agent for them. Contact the AIR team to enable it. |
+
+In both journeys, the user sees which agent they are connecting and what it may do, and can remove it later. Removing an agent does not cancel purchases it already completed or withdraw claims it already shared.
+
+## Next steps
+
+If you build an agent that runs in a client that supports the Model Context Protocol (MCP), start with [Integrating AIR Agent MCP](/products/agents/integrating-air-agent-mcp). To call AIR from your own backend, follow [Using the Agent API](/products/agents/partner-agent-api). To gate agents before they reach your site, follow [Know Your Agent (KYA) at the edge](/products/agents/edge-gating-cloudflare). [Talk to the AIR team](https://air3.com/partner-with-us) if you need help scoping a journey.
+
+  </Tab>
+</Tabs>

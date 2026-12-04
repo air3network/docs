@@ -286,42 +286,36 @@
                     "expanded": true,
                     "pages": [
                       "products/agents/what-is-air-agents",
-                      "products/agents/how-it-works",
-                      "products/agents/delegation-and-consent"
+                      "products/agents/what-is-agentic-identity",
+                      "products/agents/what-is-agentic-commerce",
+                      "products/agents/what-is-intent-network"
                     ]
                   },
-                  {
-                    "group": "Use cases",
-                    "root": "products/agents/use-cases",
-                    "expanded": true,
-                    "pages": [
-                      "products/agents/agent-gating",
-                      "products/agents/offers-for-agents"
-                    ]
-                  }
+                  "products/agents/use-cases"
                 ]
               },
               {
                 "group": "Working with Agents",
                 "pages": [
-                  "products/agents/integration-options",
-                  "products/agents/edge-gating-cloudflare",
                   {
-                    "group": "Using Agentic Identity",
-                    "root": "products/agents/partner-agent-api",
-                    "expanded": false,
+                    "group": "Using your agent",
+                    "expanded": true,
                     "pages": [
-                      "api-reference/agents/introduction"
+                      "products/agents/trying-air-agent-mcp",
+                      "products/agents/buying-with-your-agent",
+                      "products/agents/submitting-your-intent"
+                    ]
+                  },
+                  {
+                    "group": "Building with AIR Agent",
+                    "expanded": true,
+                    "pages": [
+                      "products/agents/integrating-air-agent-mcp",
+                      "products/agents/partner-agent-api",
+                      "products/agents/edge-gating-cloudflare"
                     ]
                   }
                 ]
-              },
-              {
-                "group": "Looking ahead",
-                "pages": [
-                  "products/agents/beyond-agents"
-                ],
-                "hidden": true
               }
             ]
           },
@@ -1051,11 +1045,11 @@
     },
     {
       "source": "/agentic-identity/how-it-works",
-      "destination": "/products/agents/how-it-works"
+      "destination": "/products/agents/what-is-agentic-identity"
     },
     {
       "source": "/agentic-identity/delegation-and-consent",
-      "destination": "/products/agents/delegation-and-consent"
+      "destination": "/products/agents/use-cases#for-businesses"
     },
     {
       "source": "/agentic-identity/use-cases",
@@ -1063,14 +1057,38 @@
     },
     {
       "source": "/agentic-identity/offers-for-agents",
-      "destination": "/products/agents/offers-for-agents"
+      "destination": "/products/agents/use-cases#for-businesses"
     },
     {
       "source": "/agentic-identity/integration-options",
-      "destination": "/products/agents/integration-options"
+      "destination": "/products/agents/partner-agent-api"
     },
     {
       "source": "/agentic-identity/partner-agent-api",
+      "destination": "/products/agents/partner-agent-api"
+    },
+    {
+      "source": "/products/agents/how-it-works",
+      "destination": "/products/agents/what-is-agentic-identity"
+    },
+    {
+      "source": "/products/agents/offers-for-agents",
+      "destination": "/products/agents/use-cases#for-businesses"
+    },
+    {
+      "source": "/products/agents/agent-gating",
+      "destination": "/products/agents/use-cases#for-businesses"
+    },
+    {
+      "source": "/products/agents/buying-with-agents",
+      "destination": "/products/agents/use-cases#for-users"
+    },
+    {
+      "source": "/products/agents/delegation-and-consent",
+      "destination": "/products/agents/use-cases#for-businesses"
+    },
+    {
+      "source": "/products/agents/integration-options",
       "destination": "/products/agents/partner-agent-api"
     },
     {

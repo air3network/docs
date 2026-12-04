@@ -1,0 +1,65 @@
+---
+title: "What is Agentic Identity?"
+description: "Understand how an agent gets its own identity, how it is bound to the person it represents, and how you control what it may do."
+---
+
+Agentic identity gives an AI agent its own identity, links it to the person it represents, and records what that person allowed it to do. A business that receives a request can then rely on evidence of who is behind the agent instead of treating the request as anonymous.
+
+Three ideas work together:
+
+- **Identity:** which agent this is.
+- **Binding:** whose agent it is.
+- **Delegation:** what it may do.
+
+## How the participants work together
+
+- **You** hold an AIR Account and the credentials in it. You choose which agents act for you and approve what each one may do.
+- **The agent** carries out your task. It can use only the access you approved.
+- **The receiving business** decides which evidence it accepts, checks it, and applies its own rules.
+
+## Identity: which agent is acting
+
+Every agent you connect gets its own keys and its own entry in the [AIR Agent Console](https://agents.air3.com). A shopping agent and a travel agent are two separate identities, so connecting or removing one does not affect the other.
+
+An identity on its own shows which agent is acting. It does not show whom the agent represents.
+
+## Binding: whose agent it is
+
+Binding links an agent's identity to your AIR Account. It is created when you approve the agent, in the AIR Agent Console or in an application that manages the connection for you. It establishes the relationship between the agent and the consenting user it represents.
+
+The binding shows whose agent this is. It does not prove that you qualify for anything. A credential, such as a membership, supplies the evidence for that decision.
+
+## Delegation: what the agent may do
+
+Today, delegation is the set of permissions you approve when you connect an agent. A permission limits what the agent can request from AIR; it is not a mandate a business can verify on its own. The console lists each one in plain language before you approve.
+
+| Permission | What it lets the agent do |
+| --- | --- |
+| Confirm who you are | Know which AIR Account it acts for. |
+| See which credentials you hold | List the credentials in your AIR Account, such as a membership. |
+| Verify your credentials | Share a proof from a credential, such as a membership tier, after you agree to each one. |
+| Check out purchases for you | Complete a checkout after you confirm the exact purchase. This permission is optional. |
+
+Permission to show a loyalty tier lets an agent present the proof a merchant uses to decide on a member price. Placing an order and paying need the checkout permission and your confirmation of that purchase.
+
+## What the agent shares
+
+An agent shares what the task needs and you approved, not everything in your account.
+
+| What is shared | Example | What it means |
+| --- | --- | --- |
+| Proof of eligibility | You are over 18 ([see the demo](https://demo.air3.com/demo/agent-booking)) | The business checks a condition without the source document. Your date of birth stays hidden. |
+| Approved disclosure | Your loyalty tier | The business receives the specific claim you approved. |
+| Your preferences | A seat preference | The agent can personalize its work, but a preference is not a verified fact. |
+
+Proving one attribute does not give a business access to your whole profile. Anyone who receives disclosed claims is responsible for handling them appropriately.
+
+## Review and revoke access
+
+An agent keeps its access until you remove it. Review your agents, and revoke any of them, in the [AIR Agent Console](https://agents.air3.com); see [Disconnect an agent](/products/agents/trying-air-agent-mcp#disconnect-an-agent). Revoking stops new requests from that agent. It does not reverse a completed purchase or recall a proof you already shared.
+
+<Note>
+  Permissions today are broad: they are not limited to one business, one claim, or one task. Delegation credentials, which would record that narrower grant, are not yet released. Wallet delegation for Web3 use cases is planned separately.
+</Note>
+
+To connect an agent, follow [Enabling AIR Agent MCP](/products/agents/trying-air-agent-mcp). If you run a service that receives agent requests, see [Agent Gating](/products/agents/use-cases#for-businesses). If you build an agent, see [Integrating AIR Agent MCP](/products/agents/integrating-air-agent-mcp) or [Using the Agent API](/products/agents/partner-agent-api).

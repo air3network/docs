@@ -1,8 +1,12 @@
 ---
 title: "Know Your Agent (KYA) at the edge"
-sidebarTitle: "KYA at the edge ( Cloudflare )"
-description: "Use a Cloudflare Worker to verify the AIR credential an agent presents, then gate content or triage callers before requests reach your origin."
+sidebarTitle: "KYA at the edge (Cloudflare)"
+description: "Put a Cloudflare Worker in front of your site that verifies the AIR credential an agent presents, then gates content or triages callers before requests reach your origin."
 ---
+
+<Callout icon="flask" color="#FFC107">
+  **Experimental.** KYA at the edge is an early feature. The verification flow, endpoints, and example repository may change without notice, so test carefully before you rely on it in production.
+</Callout>
 
 Know Your Agent (KYA) is the receiving side of AIR Agent. When an agent visits your site on a user's behalf, it can carry a proof of what the user holds, such as a membership tier. Your site checks that proof and decides what the agent gets.
 
@@ -173,7 +177,7 @@ You can complete the local steps without an AIR account. The repository includes
 
 ## What the agent does
 
-An agent needs a delegated identity and an agent session first. See [Using Agentic Identity](/products/agents/partner-agent-api). For each protected request, it then:
+An agent needs a delegated identity and an agent session first. See [Using the Agent API](/products/agents/partner-agent-api). For each protected request, it then:
 
 1. Reads `GET /.well-known/air-kya` to learn the program, required claims and accepted issuers.
 2. Gets a nonce from `POST /kya/challenge`. Each nonce expires after 60 seconds and works once.
@@ -246,5 +250,5 @@ Track these codes in your Worker logs. A spike in `nonce_reused_or_unknown` or `
 ## Going further
 
 - **People, too.** The [air-kya demo store](https://github.com/mocaverse/air-kya) runs the same checks for people who sign in with AIR Kit and verify the same credential in the browser. A verified person and their verified agent see the same catalog.
-- **Decide what to gate.** [Agent Gating](/products/agents/agent-gating) covers which claims to ask for and how to combine them with your abuse controls.
-- **Offer a benefit.** [Agentic Commerce](/products/agents/offers-for-agents) covers member pricing and other benefits applied after a successful check.
+- **Decide what to gate.** [Agent Gating](/products/agents/use-cases#for-businesses) covers which claims to ask for and how to combine them with your abuse controls.
+- **Offer a benefit.** [Selling to agents](/products/agents/use-cases#for-businesses) covers member pricing and other benefits applied after a successful check.
