@@ -3,6 +3,8 @@ title: "Enabling AIR Agent MCP"
 description: "Add AIR Agent MCP to the agent you already use, sign in with your AIR Account, and approve what the agent can do for you."
 ---
 
+import { OpenAgentPrompt } from "/snippets/open-agent-prompt.jsx";
+
 Connect your agent to your AIR Account to see which credentials you hold and share proofs you approve. If you enable shopping, the same agent can find products and check out a purchase you confirm.
 
 ## Before you start
@@ -35,6 +37,8 @@ Follow the steps for your agent.
         In a chat, ask "What AIR tools do you have?" The connection works when your agent lists them.
       </Step>
     </Steps>
+
+    <OpenAgentPrompt agent="Grok" href="https://grok.com/?q=" />
   </Tab>
   <Tab title="Muse">
     <Steps>
@@ -48,6 +52,8 @@ Follow the steps for your agent.
         In a chat, ask "What AIR tools do you have?" The connection works when your agent lists them.
       </Step>
     </Steps>
+
+    <OpenAgentPrompt agent="Muse" />
   </Tab>
   <Tab title="ChatGPT">
     <Steps>
@@ -63,6 +69,23 @@ Follow the steps for your agent.
     </Steps>
 
     Custom connectors in ChatGPT need a paid plan. On Business and Enterprise plans, an admin may need to allow Developer mode.
+
+    <OpenAgentPrompt agent="ChatGPT" href="https://chatgpt.com/?q=" />
+  </Tab>
+  <Tab title="Claude">
+    <Steps>
+      <Step title="Add AIR Agent MCP to Claude">
+        Open **Plugins**, then **Browse plugins**, click **Add**, and choose **Add custom connector**. Paste the server URL.
+      </Step>
+      <Step title="Sign in and approve">
+        Claude shows a sign-in card for AIR Agent MCP. Select it to open the AIR Agent Console at [agents.air3.com](https://agents.air3.com). Sign in with your AIR Account, review the permissions the agent is asking for, and approve.
+      </Step>
+      <Step title="Check the connection">
+        In a chat, ask "What AIR tools do you have?" The connection works when your agent lists them.
+      </Step>
+    </Steps>
+
+    <OpenAgentPrompt agent="Claude" href="https://claude.ai/new?q=" />
   </Tab>
   <Tab title="Other agents">
     Add a remote MCP server using Streamable HTTP and paste the server URL. Choose OAuth if your client asks how to sign in.

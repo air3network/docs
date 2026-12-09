@@ -1422,3 +1422,47 @@ div[data-component-part="step-indicator"] > div {
     font: var(--air-type-heading-1);
   }
 }
+
+/* ── Agent prompt button ──────────────────────────────────────────────── */
+
+.air-agent-prompt {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--air-spacing-medium);
+  margin: var(--air-spacing-large) 0;
+}
+
+.air-agent-prompt__button {
+  font: var(--air-type-button-2);
+  color: var(--air-text-on-color);
+  background: var(--air-button-primary);
+  border: 0;
+  border-radius: var(--air-corner-button);
+  display: inline-flex;
+  align-items: center;
+  gap: var(--air-spacing-small);
+  padding: 10px 20px;
+  cursor: pointer;
+  transition: background var(--air-motion-duration-fast) var(--air-motion-easing-standard);
+}
+
+.air-agent-prompt__logo {
+  width: 18px;
+  height: 18px;
+  flex: none;
+}
+
+.air-agent-prompt__button:hover {
+  background: var(--air-button-primary-hover);
+}
+
+.air-agent-prompt__button:focus-visible {
+  outline: 2px solid var(--air-outline-focus);
+  outline-offset: 2px;
+}
+
+.air-agent-prompt__status {
+  font: var(--air-type-helper-text);
+  color: var(--air-text-secondary);
+}
