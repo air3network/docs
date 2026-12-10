@@ -302,8 +302,7 @@
                     "expanded": true,
                     "pages": [
                       "products/agents/trying-air-agent-mcp",
-                      "products/agents/buying-with-your-agent",
-                      "products/agents/submitting-your-intent"
+                      "products/agents/buying-with-your-agent"
                     ]
                   },
                   {
@@ -659,6 +658,10 @@
     ]
   },
   "redirects": [
+    {
+      "source": "/products/agents/submitting-your-intent",
+      "destination": "/products/agents/buying-with-your-agent#buy-with-intent"
+    },
     {
       "source": "/products/identity/schema-use-cases",
       "destination": "/products/identity/iden3/schema-examples"

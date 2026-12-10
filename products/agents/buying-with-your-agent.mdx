@@ -1,7 +1,17 @@
 ---
 title: "Buying with AIR Agent MCP"
-description: "Find wireless earbuds from a supported merchant, compare options, approve an amount, and confirm the order."
+description: "Buy from a supported store with your agent, or post a buying intent and let merchants send you private offers."
 ---
+
+Your agent can buy for you in two ways:
+
+- **[Buy from a store](#buy-directly):** you name what you want, your agent searches supported stores, and you pick an item and check out.
+- **[Get offers from merchants](#buy-with-intent):** you describe what you want, your agent posts it as a buying intent, and merchants compete to offer it. This runs on Intent Network, which is in closed beta.
+
+Either way, nothing is posted, accepted, or paid until you approve it.
+
+<Tabs>
+  <Tab title="Buy from a store" id="buy-directly" icon="cart-shopping">
 
 > Use AIR to find me wireless earbuds under $150.
 
@@ -28,8 +38,85 @@ Before you start, [connect your agent to AIR](/products/agents/trying-air-agent-
   </Step>
 </Steps>
 
-## After checkout
+  </Tab>
+  <Tab title="Get offers from merchants" id="buy-with-intent" icon="bullhorn">
 
-Your agent reports what you bought, what it cost, and what happens next. Ask “What's the status of my order?” to follow up. If you request a refund, your agent prepares it and waits for your confirmation before submitting it.
+<Note>
+  Buying with an intent runs on [Intent Network](/products/agents/what-is-intent-network). To take part, [join the waitlist](https://waitlist.intentnetwork.io).
+</Note>
 
-For future purchases, you can ask which card is your default, switch the default, or review your spending limits. To add a card or change a limit, open the link your agent gives you and approve the change with your passkey. These settings apply to cards saved for agent checkout. You can [disconnect your agent](/products/agents/trying-air-agent-mcp#disconnect-an-agent) at any time.
+With an intent, you say what you want and merchants compete to offer it. There is no catalog to search. Your agent posts your request, called an intent, to Intent Network. Merchants that can fulfil it reply with private offers, and you choose one before any money moves.
+
+> Use AIR to get me 5 flat whites with oat milk for pickup in Dubai Marina tomorrow morning.
+
+Your agent turns this into a draft and shows it to you before posting:
+
+> 5 flat whites with oat milk. Pickup in Dubai Marina, tomorrow morning.
+
+## Why use an intent ?
+
+- **Merchants come to you.** You describe the outcome you want, and merchants bring the options, including ones you wouldn't find in a catalog.
+- **Your details stay private.** The public intent carries no personal or payment details. Offers, proof requests, and declines stay between you and the merchant.
+- **You stay in control.** Posting, accepting, and paying each wait for your approval. Accepting an offer never charges you.
+
+## What you can ask for ?
+
+An intent can cover anything a merchant can fulfil. Tell your agent how you want to receive it:
+
+| How you receive it | Example request |
+| --- | --- |
+| Pickup | “5 flat whites with oat milk, pickup in Dubai Marina tomorrow morning.” |
+| Delivery | “A dozen white roses delivered in Jumeirah on Friday afternoon.” |
+| Shipping | “Noise-cancelling headphones in black or grey, shipped within a week.” |
+| Digital | “A one-year photo editing licence for two computers.” |
+| Service | “A deep clean of a two-bedroom apartment in Downtown Dubai next weekend.” |
+
+## What goes into an intent ?
+
+Your agent writes a title, a short summary, what would satisfy you, and one to three categories. It can also add:
+
+- the items you want
+- how you want to receive them: delivery, pickup, shipping, digital, or a service
+- a time window
+- a preferred currency
+- a rough area, such as a district or town. Your agent uses approximate coordinates, never your exact address.
+- an expiry of up to 30 days
+
+The intent is public, so it never includes a budget, a price, your name, contact details, a street address, or card details. You can still tell your agent your budget. It keeps the budget private and uses it to compare offers.
+
+## From intent to order
+
+<Steps>
+  <Step title="Approve the draft">
+    Read the draft and ask for any changes. When it's right, say, “Post it.” Your agent posts the intent only after you agree.
+  </Step>
+  <Step title="Review the offers">
+    Merchants that can fulfil your intent send private offers to your agent. Offers can take minutes or hours to arrive. Ask, “Have any offers come in?”
+
+    Each offer shows the merchant, the items, the totals, the most the order can cost, what's due now, and any discounts, delivery details, and payment terms. If an offer doesn't match how or when you asked to receive it, your agent points that out.
+
+    For example, two cafés reply. One is cheaper, but only the other can make your pickup time.
+  </Step>
+  <Step title="Accept one offer">
+    Tell your agent which offer you want, such as “Accept the second café's offer.” It shows you that exact quotation and asks you to confirm. Accepting locks in the offer's maximum total as a ceiling. It doesn't pay.
+
+    You can also ask your agent to decline an offer. It declines privately and can include your reason.
+  </Step>
+  <Step title="Pay for the order">
+    Payment is a separate step. If the offer supports agent checkout and you enabled **Check out purchases for you**, your agent shows you the order and pays only after you confirm, as in [Buy from a store](#buy-directly). If you need to approve an amount or add a card, it gives you a link to do that on your own device with your passkey.
+
+    If the merchant uses its own checkout page, your agent gives you the link and the agreed total. Check that the price matches before you pay there yourself. If the payment fails, your intent stays open so you can choose another offer.
+  </Step>
+  <Step title="Close the intent">
+    Once your order arrives, your agent marks the intent fulfilled. If you change your mind before then, ask your agent to cancel it. A fulfilled or cancelled intent can't be reopened.
+
+    To see where things stand, ask, “Show me my intents.” Your agent lists each one as open, fulfilled, or cancelled.
+  </Step>
+</Steps>
+
+## Learn More
+
+Intent Network is in closed beta. [Join the waitlist](https://waitlist.intentnetwork.io) to register your interest. Until you have access, you can [buy from a store](#buy-directly) with your agent. To learn what merchants see and what stays private, read [What is Intent Network?](/products/agents/what-is-intent-network)
+
+  </Tab>
+</Tabs>

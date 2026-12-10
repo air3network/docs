@@ -1427,10 +1427,16 @@ div[data-component-part="step-indicator"] > div {
 
 .air-agent-prompt {
   display: flex;
+  flex-direction: column;
+  gap: var(--air-spacing-medium);
+  margin: var(--air-spacing-large) 0;
+}
+
+.air-agent-prompt__actions {
+  display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: var(--air-spacing-medium);
-  margin: var(--air-spacing-large) 0;
 }
 
 .air-agent-prompt__button {
@@ -1465,4 +1471,60 @@ div[data-component-part="step-indicator"] > div {
 .air-agent-prompt__status {
   font: var(--air-type-helper-text);
   color: var(--air-text-secondary);
+}
+
+.air-agent-prompt__hint {
+  margin: var(--air-spacing-small) 0 0;
+  font: var(--air-type-body-2);
+  color: var(--air-text-secondary);
+}
+
+.air-agent-prompt__text-box {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--air-spacing-medium);
+  padding: var(--air-spacing-medium) var(--air-spacing-medium) var(--air-spacing-medium) var(--air-spacing-large);
+  background: var(--air-container-primary);
+  border: 1px solid var(--air-border-divider);
+  border-radius: var(--air-corner-small);
+}
+
+.air-agent-prompt__text {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  font: var(--air-type-body-2);
+  color: var(--air-text-primary);
+  user-select: text;
+}
+
+.air-agent-prompt__copy {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--air-spacing-x-small);
+  padding: var(--air-spacing-x-small) var(--air-spacing-small);
+  font: var(--air-type-helper-text);
+  color: var(--air-icon-secondary);
+  background: transparent;
+  border: 0;
+  border-radius: var(--air-corner-small);
+  cursor: pointer;
+  transition: background var(--air-motion-duration-fast) var(--air-motion-easing-standard),
+    color var(--air-motion-duration-fast) var(--air-motion-easing-standard);
+}
+
+.air-agent-prompt__copy svg {
+  width: 14px;
+  height: 14px;
+}
+
+.air-agent-prompt__copy:hover {
+  color: var(--air-icon-primary);
+  background: var(--air-surface-dim);
+}
+
+.air-agent-prompt__copy:focus-visible {
+  outline: 2px solid var(--air-outline-focus);
+  outline-offset: 2px;
 }

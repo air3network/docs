@@ -1,6 +1,8 @@
 // Button that copies the AIR Agent MCP starter prompt and opens the agent's app
 // with the prompt filled in. Without `href` it only copies (for agents with no
-// prompt link). Styles live in custom.css under "Agent prompt button".
+// prompt link). Below it, the same prompt is shown as static text with its own
+// copy button, for readers who would rather paste it themselves.
+// Styles live in custom.css under "Agent prompt button".
 
 export const OpenAgentPrompt = ({ agent, href }) => {
   const prompt =
@@ -14,19 +16,20 @@ export const OpenAgentPrompt = ({ agent, href }) => {
   const logo = logos[agent];
 
   const [copied, setCopied] = useState(false);
+  const [textCopied, setTextCopied] = useState(false);
 
-  const copy = async () => {
+  const copy = async (setDone) => {
     try {
       await navigator.clipboard.writeText(prompt);
-      setCopied(true);
-      setTimeout(() => setCopied(false), 2500);
+      setDone(true);
+      setTimeout(() => setDone(false), 2500);
     } catch (error) {
-      setCopied(false);
+      setDone(false);
     }
   };
 
   const onClick = () => {
-    copy();
+    copy(setCopied);
     if (href) {
       window.open(`${href}${encodeURIComponent(prompt)}`, "_blank", "noopener,noreferrer");
     }
@@ -36,28 +39,61 @@ export const OpenAgentPrompt = ({ agent, href }) => {
 
   return (
     <div className="air-agent-prompt not-prose">
-      <button type="button" className="air-agent-prompt__button" onClick={onClick}>
-        {logo && (
+      <div className="air-agent-prompt__actions">
+        <button type="button" className="air-agent-prompt__button" onClick={onClick}>
+          {logo && (
+            <svg
+              className="air-agent-prompt__logo"
+              viewBox="0 0 24 24"
+              fill="currentColor"
+              fillRule="evenodd"
+              aria-hidden="true"
+              focusable="false"
+            >
+              <path d={logo} />
+            </svg>
+          )}
+          <span>{label}</span>
+        </button>
+        <span className="air-agent-prompt__status" aria-live="polite">
+          {copied
+            ? href
+              ? "Prompt copied. Paste it if the chat opens empty."
+              : `Prompt copied. Paste it into a new ${agent} chat.`
+            : ""}
+        </span>
+      </div>
+      <div className="air-agent-prompt__hint">Or paste this prompt into a new {agent} chat yourself:</div>
+      <div className="air-agent-prompt__text-box">
+        <div className="air-agent-prompt__text">{prompt}</div>
+        <button
+          type="button"
+          className="air-agent-prompt__copy"
+          onClick={() => copy(setTextCopied)}
+          aria-label={textCopied ? "Prompt copied" : "Copy the prompt"}
+        >
           <svg
-            className="air-agent-prompt__logo"
             viewBox="0 0 24 24"
-            fill="currentColor"
-            fillRule="evenodd"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
             aria-hidden="true"
             focusable="false"
           >
-            <path d={logo} />
+            {textCopied ? (
+              <path d="M20 6 9 17l-5-5" />
+            ) : (
+              <>
+                <rect x="9" y="9" width="12" height="12" rx="2" />
+                <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
+              </>
+            )}
           </svg>
-        )}
-        <span>{label}</span>
-      </button>
-      <span className="air-agent-prompt__status" aria-live="polite">
-        {copied
-          ? href
-            ? "Prompt copied. Paste it if the chat opens empty."
-            : `Prompt copied. Paste it into a new ${agent} chat.`
-          : ""}
-      </span>
+          <span>{textCopied ? "Copied" : "Copy"}</span>
+        </button>
+      </div>
     </div>
   );
 };
