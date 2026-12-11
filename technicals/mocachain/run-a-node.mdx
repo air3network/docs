@@ -1,6 +1,6 @@
 ---
 title: "How to run a node for Moca Chain"
-description: "Run a Moca Chain full node using Docker or Cosmovisor — system requirements, snapshot bootstrap, configuration, and ongoing maintenance for operators."
+description: "Run a Moca Chain full node on Mainnet or Testnet with Docker or the mocad binary: system requirements, state sync, peers, Cosmovisor, and upgrades."
 ---
 
 <Warning>⚠️ This section may change without prior notice</Warning>
@@ -10,17 +10,33 @@ Critical information in this section may be subject to change as the network is 
 🔓 The Moca Chain source code is publicly available on GitHub: [mocachain/moca](https://github.com/mocachain/moca).
 </Info>
 
-## Network Information
+This guide sets up a full node that joins Mainnet or Testnet with state sync. A synced full node is also the first step to [run a validator](/technicals/mocachain/run-a-validator).
 
-| Network | Chain ID      | EVM Chain ID | RPC (CometBFT)                    |
-| ------- | ------------- | ------------ | --------------------------------- |
-| Mainnet | moca_2288-1   | 2288         | https://tm-rpc.mocachain.org      |
-| Testnet | moca_222888-1 | 222888       | https://tm-rpc.testnet.mocachain.dev |
+## Current release
 
+Mainnet and Testnet both run **`mocad` v1.5.1**. Use this version for a new node; a node on an older version cannot follow the chain.
 
-## Node Information
+Check the version the network runs at any time:
 
-### Minimum System Requirements
+```bash
+curl -s https://tm-rpc.mocachain.org/abci_info | jq -r '.result.response.version'
+# 1.5.1
+```
+
+<Warning>
+Pin the image or binary to the release above. Do not use the `latest` Docker tag: it can point to a release that Mainnet and Testnet have not upgraded to yet.
+</Warning>
+
+## Network information
+
+| Network | Chain ID        | EVM Chain ID | RPC (CometBFT)                         | REST (Cosmos LCD)                   |
+| ------- | --------------- | ------------ | -------------------------------------- | ----------------------------------- |
+| Mainnet | `moca_2288-1`   | 2288         | `https://tm-rpc.mocachain.org`         | `https://lcd-api.mocachain.org`     |
+| Testnet | `moca_222888-1` | 222888       | `https://tm-rpc.testnet.mocachain.dev` | `https://api.testnet.mocachain.dev` |
+
+## System requirements
+
+### Minimum
 
 | Component    | Requirement                                                            |
 | ------------ | ---------------------------------------------------------------------- |
@@ -30,7 +46,7 @@ Critical information in this section may be subject to change as the network is 
 | Memory (RAM) | **12 GB**                                                              |
 | Network      | Broadband connection, upload/download at least **1 MB/s**              |
 
-### Recommended System Requirements
+### Recommended
 
 | Component       | Recommended Specification                      |
 | --------------- | ---------------------------------------------- |
@@ -39,255 +55,240 @@ Critical information in this section may be subject to change as the network is 
 | Storage         | **3 TB SSD**                                   |
 | Network         | Stable high-speed internet, minimum **5 MB/s** |
 
-## Setting Up a New Node
+Open TCP port **26656** for inbound connections so other nodes can reach yours.
 
-### Prerequisites
+## Prerequisites
 
-**For Docker (Option A):**
+- `curl` and `jq` for every option
+- **Docker (Option A):** Docker 24 or later
+- **Build from source (Option C):** Git, Make, a C compiler, and Go 1.26 or later
 
-- Docker
-- jq
+## 1. Set your network
 
-**For Manual Cosmovisor (Option B):**
+Export these variables in the shell you use for the rest of this guide. Every later step uses them.
 
-- Git
-- Go 1.23+
-- jq
-- macOS or Linux
+<CodeGroup>
 
-## 1. Clone the Repo (Option B only)
+```bash Mainnet
+export CHAIN_ID=moca_2288-1
+export RPC=https://tm-rpc.mocachain.org
+export LCD=https://lcd-api.mocachain.org
+export MOCAD_VERSION=v1.5.1
+export MOCA_HOME=$HOME/.mocad
+```
 
-<Tip>Skip this step if using the Docker image (Option A).</Tip>
+```bash Testnet
+export CHAIN_ID=moca_222888-1
+export RPC=https://tm-rpc.testnet.mocachain.dev
+export LCD=https://api.testnet.mocachain.dev
+export MOCAD_VERSION=v1.5.1
+export MOCA_HOME=$HOME/.mocad
+```
 
-Clone the repository and checkout the latest stable version:
+</CodeGroup>
+
+## 2. Install mocad
+
+Pick one option.
+
+### Option A: Docker image
+
+The image on [GitHub Container Registry](https://github.com/mocachain/moca/pkgs/container/mocad) runs `mocad` as its entrypoint, so you pass `mocad` subcommands straight to `docker run`. It supports `linux/amd64` and `linux/arm64`.
+
+```bash
+docker pull ghcr.io/mocachain/mocad:$MOCAD_VERSION
+docker run --rm ghcr.io/mocachain/mocad:$MOCAD_VERSION version
+# 1.5.1
+```
+
+### Option B: Release binary
+
+Download the archive for your platform from the [GitHub release](https://github.com/mocachain/moca/releases), verify its checksum, and install the binary.
+
+```bash
+OS=$(uname -s | tr '[:upper:]' '[:lower:]')   # linux or darwin
+ARCH=$(uname -m)                               # x86_64 or arm64
+[ "$ARCH" = "aarch64" ] && ARCH=arm64
+TARBALL="mocad_${OS}_${ARCH}.tar.gz"
+
+curl -LO "https://github.com/mocachain/moca/releases/download/${MOCAD_VERSION}/${TARBALL}"
+curl -LO "https://github.com/mocachain/moca/releases/download/${MOCAD_VERSION}/checksums.txt"
+grep " ${TARBALL}\$" checksums.txt | shasum -a 256 -c -
+
+tar -xzf "$TARBALL" bin/mocad
+sudo install -m 0755 bin/mocad /usr/local/bin/mocad
+mocad version
+# 1.5.1
+```
+
+<Note>
+The archive also contains `mainnet_config` and `testnet_config` folders. Do not use them; the steps below fetch the genesis file and peers from the live network.
+</Note>
+
+### Option C: Build from source
 
 ```bash
 git clone https://github.com/mocachain/moca.git
 cd moca
-
-# checkout latest stable version
-git checkout tags/v1.2.1
-```
-
-## 2. Install Cosmovisor
-
-[Cosmovisor](https://docs.cosmos.network/sdk/v0.53/build/tooling/cosmovisor) is a process manager for Cosmos SDK nodes that automatically handles chain upgrades. It is the recommended way to run a Moca Chain node.
-
-### Option A: Official moca-cosmovisor Docker Image (Recommended)
-
-The official Docker image is available on [GitHub Container Registry](https://github.com/mocachain/moca/pkgs/container/mocad). This image comes with the genesis binary preinstalled and runs `mocad` with Cosmovisor.
-
-```bash
-# Pull the latest image
-docker pull ghcr.io/mocachain/mocad:v1.2.1
-
-# For specific architecture
-# linux/amd64
-docker pull ghcr.io/mocachain/mocad:v1.2.1-amd64
-
-# linux/arm64
-docker pull ghcr.io/mocachain/mocad:v1.2.1-arm64
-```
-
-### Option B: Manual Cosmovisor Setup
-
-If you prefer to run Cosmovisor manually without Docker, follow these steps.
-
-#### Install Cosmovisor
-
-```bash
-go install cosmossdk.io/tools/cosmovisor/cmd/cosmovisor@latest
-```
-
-#### Build or Download the Binary
-
-You can either build from source or download pre-compiled binaries from [GitHub Releases](https://github.com/mocachain/moca/releases/tag/v1.2.1).
-
-```bash
-# Option 1: Build from source
+git checkout $MOCAD_VERSION
 make build
-
-# Option 2: Download pre-compiled binary (Linux arm64)
-wget https://github.com/mocachain/moca/releases/download/v1.2.1/mocad_linux_arm64.tar.gz
-tar -xzf mocad_linux_arm64.tar.gz
-chmod +x mocad
-mv mocad ./build/mocad
+sudo install -m 0755 build/mocad /usr/local/bin/mocad
+mocad version
+# 1.5.1
 ```
 
-#### Setup Cosmovisor Directory Structure
+## 3. Initialize the node
+
+This creates the node home directory with its configuration files and node keys. Replace `mynode` with a name for your node.
+
+<CodeGroup>
+
+```bash Docker (Option A)
+mkdir -p "$MOCA_HOME"
+docker run --rm --user "$(id -u):$(id -g)" -v "$MOCA_HOME:/mocad" \
+  ghcr.io/mocachain/mocad:$MOCAD_VERSION \
+  init mynode --chain-id $CHAIN_ID --default-denom amoca --home /mocad
+```
+
+```bash Binary (Options B and C)
+mocad init mynode --chain-id $CHAIN_ID --default-denom amoca --home "$MOCA_HOME"
+```
+
+</CodeGroup>
+
+The Docker commands run the container as your user, so the files in `$MOCA_HOME` stay owned by you and you can edit them in the next steps.
+
+## 4. Download the genesis file
 
 ```bash
-mkdir -p ~/.mocad/cosmovisor/genesis/bin
-cp ./build/mocad ~/.mocad/cosmovisor/genesis/bin/mocad
+curl -s "$RPC/genesis" | jq -r '.result.genesis' > "$MOCA_HOME/config/genesis.json"
+jq -r '.chain_id' "$MOCA_HOME/config/genesis.json"
+# prints your CHAIN_ID
 ```
-
-## 3. Initialize Node
-
-This will initialize your local moca node home directory `~/.mocad` containing chain data configuration.
-
-### Using Docker (Option A)
-
-<CodeGroup>
-
-```bash [Mainnet]
-docker run --rm -v ~/.mocad:/root/.mocad ghcr.io/mocachain/mocad:v1.2.1 \
-  mocad init mynode --chain-id moca_2288-1 --default-denom amoca
-```
-
-```bash [Testnet]
-docker run --rm -v ~/.mocad:/root/.mocad ghcr.io/mocachain/mocad:v1.2.1 \
-  mocad init mynode --chain-id moca_222888-1 --default-denom amoca
-```
-
-</CodeGroup>
-
-
-### Using Manual Cosmovisor (Option B)
-
-<CodeGroup>
-
-```bash [Mainnet]
-~/.mocad/cosmovisor/genesis/bin/mocad init mynode --chain-id moca_2288-1 --default-denom amoca
-```
-
-```bash [Testnet]
-~/.mocad/cosmovisor/genesis/bin/mocad init mynode --chain-id moca_222888-1 --default-denom amoca
-```
-
-</CodeGroup>
-
-
-## 4. Pull Live genesis file
-
-Fetch the genesis file for your target network.
-
-<CodeGroup>
-
-```bash [Mainnet]
-RPC=https://tm-rpc.mocachain.org
-curl -s "$RPC/genesis?key=<YOUR_ACCESS_KEY>" | jq -r '.result.genesis' > ~/.mocad/config/genesis.json
-```
-
-```bash [Testnet]
-RPC=https://tm-rpc.testnet.mocachain.dev
-curl -s "$RPC/genesis" | jq -r '.result.genesis' > ~/.mocad/config/genesis.json
-```
-
-</CodeGroup>
-
 
 ## 5. Add peers
 
-Configure persistent peers so your node can join the p2p network.
+Set persistent peers so your node can join the peer-to-peer network.
 
 <CodeGroup>
 
-```bash [Mainnet]
-# Mainnet public sentry nodes
+```bash Mainnet
 PEERS="d3e1ea4ad789bfc6c259019ae3ca13f05205f364@p2p.sentry-node-0.mocachain.dev:26656,015fda7c14ddd2e74a29a3118e5c28c069219257@p2p.sentry-node-1.mocachain.dev:26656"
 ```
 
-```bash [Testnet]
-# Discover peers dynamically from the testnet RPC
-PEERS=$(curl -s "$RPC/net_info" | jq -r '.result.peers[] | select(.node_info.id and .remote_ip) | "\(.node_info.id)@\(.remote_ip):26656"' | paste -sd, -)
+```bash Testnet
+# Ask the public RPC node for its peers and keep the ones with a public address
+PEERS=$(curl -s "$RPC/net_info" | jq -r '
+  .result.peers[]
+  | (.node_info.listen_addr | sub("^tcp://"; "")) as $listen
+  | (if ($listen | startswith("0.0.0.0")) then "\(.remote_ip):\($listen | split(":")[-1])" else $listen end) as $addr
+  | select($addr | test("^(10\\.|127\\.|192\\.168\\.|172\\.(1[6-9]|2[0-9]|3[01])\\.)") | not)
+  | "\(.node_info.id)@\($addr)"' | paste -sd, -)
 ```
 
 </CodeGroup>
 
-```bash
-# Update config with peers
-# Use sed -i '' on macOS, sed -i on Linux
-if [[ "$OSTYPE" == "darwin"* ]]; then SED_FLAG=(-i ''); else SED_FLAG=(-i); fi
-[ -n "$PEERS" ] && \
-  sed "${SED_FLAG[@]}" 's/seeds = ".*"/seeds = ""/' ~/.mocad/config/config.toml && \
-  sed "${SED_FLAG[@]}" "s/persistent_peers = \".*\"/persistent_peers = \"$PEERS\"/" ~/.mocad/config/config.toml && \
-  sed "${SED_FLAG[@]}" 's/addr_book_strict = true/addr_book_strict = false/' ~/.mocad/config/config.toml
-```
-
-Alternatively you can provide your own list of peers.
-
-## 6. Fast sync state
-
-State sync quickly bootstraps your node by trusting a recent block header (light client verification) and downloading a snapshot of the application state at that height, instead of replaying all historical blocks.
+Write the peers into `config.toml`:
 
 ```bash
-# Get current height
-HEIGHT=$(($(curl -s "$RPC/block" | jq -r '.result.block.header.height') - 1000))
-HASH=$(curl -s "$RPC/block?height=$HEIGHT" | jq -r '.result.block_id.hash')
+# macOS sed needs an empty suffix after -i
+if [[ "$OSTYPE" == "darwin"* ]]; then SED=(sed -i ''); else SED=(sed -i); fi
 
-# Set trusted height and hash to sync from in your node configuration files
-# Use sed -i '' on macOS, sed -i on Linux
-if [[ "$OSTYPE" == "darwin"* ]]; then SED_FLAG=(-i ''); else SED_FLAG=(-i); fi
-sed "${SED_FLAG[@]}" 's/^enable *= *.*/enable = true/' ~/.mocad/config/config.toml
-sed "${SED_FLAG[@]}" "s|^rpc_servers *= *.*|rpc_servers = \"$RPC,$RPC\"|" ~/.mocad/config/config.toml
-sed "${SED_FLAG[@]}" "s/^trust_height *= *.*/trust_height = $HEIGHT/" ~/.mocad/config/config.toml
-sed "${SED_FLAG[@]}" "s/^trust_hash *= *.*/trust_hash = \"$HASH\"/" ~/.mocad/config/config.toml
-sed "${SED_FLAG[@]}" 's/^trust_period *= *.*/trust_period = "168h0m0s"/' ~/.mocad/config/config.toml
+"${SED[@]}" "s/^persistent_peers = .*/persistent_peers = \"$PEERS\"/" "$MOCA_HOME/config/config.toml"
 ```
 
-## 7. Run the node
+You can add your own peers to the comma-separated list in the same `id@host:port` format.
+
+## 6. Configure state sync
+
+State sync bootstraps the node from a recent snapshot of the application state, so it does not replay every block since genesis. Nodes on the network take a snapshot every 5,000 blocks. The node verifies the snapshot against a block you trust; pick one about 10,000 blocks back so that at least one snapshot is newer than it.
+
+```bash
+TRUST_HEIGHT=$(( $(curl -s "$RPC/block" | jq -r '.result.block.header.height') - 10000 ))
+TRUST_HASH=$(curl -s "$RPC/block?height=$TRUST_HEIGHT" | jq -r '.result.block_id.hash')
+echo "$TRUST_HEIGHT $TRUST_HASH"
+
+"${SED[@]}" "s/^enable = .*/enable = true/" "$MOCA_HOME/config/config.toml"
+"${SED[@]}" "s|^rpc_servers = .*|rpc_servers = \"$RPC:443,$RPC:443\"|" "$MOCA_HOME/config/config.toml"
+"${SED[@]}" "s/^trust_height = .*/trust_height = $TRUST_HEIGHT/" "$MOCA_HOME/config/config.toml"
+"${SED[@]}" "s/^trust_hash = .*/trust_hash = \"$TRUST_HASH\"/" "$MOCA_HOME/config/config.toml"
+"${SED[@]}" 's/^trust_period = .*/trust_period = "168h0m0s"/' "$MOCA_HOME/config/config.toml"
+```
+
+<Note>
+If state sync logs `context deadline exceeded` for the RPC server, the trust height is probably newer than every snapshot. Pick an older trust height and try again.
+</Note>
+
+## 7. Start the node
 
 ### Using Docker (Option A)
 
-Run the Docker container with a mounted volume for persistent data:
-
-<CodeGroup>
-
-```bash [Mainnet]
-docker run -d \
-  --name mocad \
-  -v ~/.mocad:/root/.mocad \
-  -p 26656:26656 \
-  -p 26657:26657 \
-  -p 1317:1317 \
-  -p 8545:8545 \
-  ghcr.io/mocachain/mocad:v1.2.1
-```
-
-```bash [Testnet]
-docker run -d \
-  --name mocad \
-  -v ~/.mocad:/root/.mocad \
-  -p 26656:26656 \
-  -p 26657:26657 \
-  -p 1317:1317 \
-  -p 8545:8545 \
-  ghcr.io/mocachain/mocad:v1.2.1
-```
-
-</CodeGroup>
-
-
-### Using Manual Cosmovisor (Option B)
-
-`DAEMON_ALLOW_DOWNLOAD_BINARIES=true` enables Cosmovisor to automatically download new binaries during chain upgrades. Without this, the node will halt at the upgrade height and require manual binary replacement. Alternatively, you can pre-stage binaries at `$DAEMON_HOME/cosmovisor/upgrades/<upgrade-name>/bin/mocad`.
-
-<CodeGroup>
-
-```bash [Mainnet]
-export DAEMON_NAME=mocad
-export DAEMON_HOME=$HOME/.mocad
-export DAEMON_ALLOW_DOWNLOAD_BINARIES=true
-cosmovisor run start --chain-id=moca_2288-1
-```
-
-```bash [Testnet]
-export DAEMON_NAME=mocad
-export DAEMON_HOME=$HOME/.mocad
-export DAEMON_ALLOW_DOWNLOAD_BINARIES=true
-cosmovisor run start --chain-id=moca_222888-1
-```
-
-</CodeGroup>
-
-
-The node will take some time to fully sync up to the current chain height.
-
-## Verify Syncing
-
-You can verify if state sync is done by curl localhost:26657/status several times and see whether **latest_block_height** is increasing in response.
+Inside a container the CometBFT RPC must listen on all interfaces for the published port to work. The command below publishes it on `127.0.0.1` only, so it is not exposed to the internet.
 
 ```bash
-curl -s http://127.0.0.1:26657/status | jq -r ".result.sync_info.latest_block_height"
-# Expect block height greater than 0
+"${SED[@]}" 's#^laddr = "tcp://127.0.0.1:26657"#laddr = "tcp://0.0.0.0:26657"#' "$MOCA_HOME/config/config.toml"
+
+docker run -d --name mocad --restart unless-stopped \
+  --user "$(id -u):$(id -g)" -v "$MOCA_HOME:/mocad" \
+  -p 26656:26656 -p 127.0.0.1:26657:26657 \
+  ghcr.io/mocachain/mocad:$MOCAD_VERSION \
+  start --home /mocad --chain-id $CHAIN_ID
+
+docker logs -f mocad
 ```
+
+### Using the binary (Options B and C)
+
+Run `mocad` directly:
+
+```bash
+mocad start --home "$MOCA_HOME" --chain-id $CHAIN_ID
+```
+
+Or run it under [Cosmovisor](https://docs.cosmos.network/sdk/v0.50/build/tooling/cosmovisor), which switches to the new binary automatically at each governance upgrade. Upgrade proposals on Moca Chain include download links and checksums for the release binaries, so Cosmovisor can fetch them for you.
+
+```bash
+go install cosmossdk.io/tools/cosmovisor/cmd/cosmovisor@latest
+
+export DAEMON_NAME=mocad
+export DAEMON_HOME=$MOCA_HOME
+export DAEMON_ALLOW_DOWNLOAD_BINARIES=true
+export DAEMON_RESTART_AFTER_UPGRADE=true
+
+cosmovisor init /usr/local/bin/mocad
+cosmovisor run start --home "$MOCA_HOME" --chain-id $CHAIN_ID
+```
+
+For a long-running node, run the same command from a process manager such as systemd and set the `DAEMON_*` variables in its environment.
+
+## 8. Check that the node is syncing
+
+State sync first discovers and restores a snapshot, which can take several minutes. Then the node fetches the remaining blocks. Restoring the snapshot uses more than 6 GB of memory, so make sure the machine meets the memory requirements above.
+
+```bash
+curl -s http://127.0.0.1:26657/status | jq '.result.sync_info | {latest_block_height, catching_up}'
+```
+
+`latest_block_height` should increase. The node is fully synced when `catching_up` is `false`.
+
+## Upgrades
+
+Moca Chain changes its software in two ways. Watch the [GitHub releases](https://github.com/mocachain/moca/releases) page for both.
+
+**Governance upgrades.** A passed `MsgSoftwareUpgrade` proposal names a release and a block height. Check for a scheduled upgrade with:
+
+```bash
+curl -s "$LCD/cosmos/upgrade/v1beta1/current_plan" | jq
+```
+
+At that height the node stops with an `UPGRADE "<name>" NEEDED` message.
+
+- **Cosmovisor:** it switches to the new binary and restarts the node for you.
+- **Docker:** remove the container and start it again with the new image tag: `docker rm -f mocad`, set `MOCAD_VERSION` to the new release, then run the `docker run` command from step 7.
+- **Binary:** install the new release over `/usr/local/bin/mocad` and start the node again.
+
+**Coordinated switches.** Some releases have no on-chain upgrade plan, and their release notes name the block height at which all nodes move to the new version. Stop the node at that height by setting `halt-height` in `$MOCA_HOME/config/app.toml` to it, then start the node again on the new release. A node left on the old version stops following the chain.
+
+<Tip>
+State sync is the supported way to join the network. A node that replays from genesis must run every past release in turn up to the current one.
+</Tip>
