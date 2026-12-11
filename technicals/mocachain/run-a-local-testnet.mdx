@@ -12,7 +12,7 @@ description: "Run a local Moca Chain testnet for development — Go and jq prere
 ### Prerequisites
 
 - Git
-- Go 1.23+ and jq (native run)
+- Go 1.26+, a C compiler, and jq (native run)
 - Docker 24+ and Docker Compose (docker run)
 - macOS or Linux
 
@@ -24,9 +24,10 @@ Clone the repository and navigate to the base directory:
 
 ```bash
 git clone https://github.com/mocachain/moca.git
+cd moca
 
 # checkout latest stable tag
-git checkout tags/v1.2.1
+git checkout tags/v1.5.1
 ```
 
 ### Deploy Single Node network.
