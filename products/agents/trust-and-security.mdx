@@ -1,0 +1,34 @@
+---
+title: "Trust & Security"
+description: "Learn how AIR links an agent to your account, what the agent can see at checkout, and how to revoke its access."
+---
+
+When you connect an agent to AIR, you choose whether it can help you shop. Even with checkout enabled, you confirm each purchase before your agent pays.
+
+<AccordionGroup>
+  <Accordion title="How does AIR keep my payments secure?">
+    AIR uses [Visa Intelligent Commerce (VIC)](https://developer.visa.com/docs/visa-intelligent-commerce) for agent checkout.
+
+    VIC uses a payment token in place of your card number. It also lets Visa check a payment against the purchase instructions you approve, such as the maximum amount your agent can spend.
+  </Accordion>
+  <Accordion title="How does AIR verify the identity behind an agent?">
+    You sign in to your AIR Account and approve the connection. AIR links the agent’s unique key to your account and records the permissions you grant.
+
+    The agent supplies its own display name. AIR doesn’t verify that name, so only approve a connection you started. Learn more about [how AIR identifies agents](/products/agents/what-is-agentic-identity).
+  </Accordion>
+  <Accordion title="Can my agent spend money without my permission?">
+    No. You approve an amount with your passkey on your device. Your agent then shows you the merchant, items, and total. It waits for you to confirm that exact order before paying. If the order changes, it asks again.
+
+    To use credentials without shopping, clear **Check out purchases for you** when you [connect your agent](/products/agents/trying-air-agent-mcp).
+  </Accordion>
+  <Accordion title="Can my agent access my card details?">
+    Your agent can see which cards you’ve saved and which one is the default. AIR Agent MCP never gives it your card number.
+
+    When you [add a card at checkout](/products/agents/buying-with-your-agent#buy-directly), enter the details on the payment page that opens on your device. Keep them out of the chat.
+  </Accordion>
+  <Accordion title="How can I revoke my agent’s access?">
+    Open the [AIR Agent Console](https://agents.air3.com/agents), select the agent, and revoke its access. Then remove AIR Agent MCP from the agent’s connector settings.
+
+    Revoking access stops new requests. Completed purchases and previously shared proofs remain in effect. If two agents have the same name, [check their public keys](/products/agents/trying-air-agent-mcp#disconnect-an-agent) before revoking access.
+  </Accordion>
+</AccordionGroup>

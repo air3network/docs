@@ -1,12 +1,6 @@
-// Button that copies the AIR Agent MCP starter prompt and opens the agent's app
-// with the prompt filled in. Without `href` it only copies (for agents with no
-// prompt link). Below it, the same prompt is shown as static text with its own
-// copy button, for readers who would rather paste it themselves.
-// Styles live in custom.css under "Agent prompt button".
-
 export const OpenAgentPrompt = ({ agent, href }) => {
   const prompt =
-    "Connect to AIR Agent MCP at https://agents.mcp.air3.com. If it isn't connected, guide me through setup and sign-in. Then tell me what you can do with my AIR Account and ask what I'd like help with. Ask before you share anything from my account, and never take card details or pay until I approve one specific purchase.";
+    "Connect to AIR Agent MCP at https://agents.mcp.air3.com. Guide me through setup and sign-in, then tell me when the connection is ready. Ask before you share anything from my account, and never take card details or pay until I approve one specific purchase.";
   // Monochrome brand marks (24×24) from LobeHub icons, drawn in the button's text colour.
   const logos = {
     Grok: "M9.27 15.29l7.978-5.897c.391-.29.95-.177 1.137.272.98 2.369.542 5.215-1.41 7.169-1.951 1.954-4.667 2.382-7.149 1.406l-2.711 1.257c3.889 2.661 8.611 2.003 11.562-.953 2.341-2.344 3.066-5.539 2.388-8.42l.006.007c-.983-4.232.242-5.924 2.75-9.383.06-.082.12-.164.179-.248l-3.301 3.305v-.01L9.267 15.292M7.623 16.723c-2.792-2.67-2.31-6.801.071-9.184 1.761-1.763 4.647-2.483 7.166-1.425l2.705-1.25a7.808 7.808 0 00-1.829-1A8.975 8.975 0 005.984 5.83c-2.533 2.536-3.33 6.436-1.962 9.764 1.022 2.487-.653 4.246-2.34 6.022-.599.63-1.199 1.259-1.682 1.925l7.62-6.815",
@@ -15,23 +9,17 @@ export const OpenAgentPrompt = ({ agent, href }) => {
   };
   const logo = logos[agent];
 
-  const [copied, setCopied] = useState(false);
-  const [textCopied, setTextCopied] = useState(false);
+  const [copyStatus, setCopyStatus] = useState("idle");
 
-  const copy = async (setDone) => {
-    try {
-      await navigator.clipboard.writeText(prompt);
-      setDone(true);
-      setTimeout(() => setDone(false), 2500);
-    } catch (error) {
-      setDone(false);
-    }
-  };
-
-  const onClick = () => {
-    copy(setCopied);
+  const onClick = async () => {
     if (href) {
       window.open(`${href}${encodeURIComponent(prompt)}`, "_blank", "noopener,noreferrer");
+    }
+    try {
+      await navigator.clipboard.writeText(prompt);
+      setCopyStatus("copied");
+    } catch {
+      setCopyStatus("manual");
     }
   };
 
@@ -56,44 +44,19 @@ export const OpenAgentPrompt = ({ agent, href }) => {
           <span>{label}</span>
         </button>
         <span className="air-agent-prompt__status" aria-live="polite">
-          {copied
+          {copyStatus === "copied"
             ? href
               ? "Prompt copied. Paste it if the chat opens empty."
               : `Prompt copied. Paste it into a new ${agent} chat.`
             : ""}
         </span>
       </div>
-      <div className="air-agent-prompt__hint">Or paste this prompt into a new {agent} chat yourself:</div>
-      <div className="air-agent-prompt__text-box">
-        <div className="air-agent-prompt__text">{prompt}</div>
-        <button
-          type="button"
-          className="air-agent-prompt__copy"
-          onClick={() => copy(setTextCopied)}
-          aria-label={textCopied ? "Prompt copied" : "Copy the prompt"}
-        >
-          <svg
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            aria-hidden="true"
-            focusable="false"
-          >
-            {textCopied ? (
-              <path d="M20 6 9 17l-5-5" />
-            ) : (
-              <>
-                <rect x="9" y="9" width="12" height="12" rx="2" />
-                <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
-              </>
-            )}
-          </svg>
-          <span>{textCopied ? "Copied" : "Copy"}</span>
-        </button>
-      </div>
+      {copyStatus === "manual" && (
+        <div role="status">
+          <p>Copy this prompt and paste it into a new {agent} chat.</p>
+          <code>{prompt}</code>
+        </div>
+      )}
     </div>
   );
 };
