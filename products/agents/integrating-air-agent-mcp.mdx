@@ -91,6 +91,26 @@ Finding products, checkout and payment, orders and refunds, and cards and spendi
 - **Errors include a next step.** A tool error carries a code and, where there is an obvious next step, a hint.
 - **Report bugs after the hint, not instead of it.** If a tool still fails or returns something wrong, the agent can send the AIR team a bug report. It sends general feedback only when the user asks. Reports describe the user's request in general terms and leave out personal and payment data. Each report returns a reference; a reply or fix isn't promised.
 
+## Limits and retries
+
+| Limit | Value |
+| --- | --- |
+| **Rate limit** | 60 requests per minute for each AIR user. Over the limit, the server returns HTTP 429 with the code `RATE_LIMITED` and a `Retry-After` header. |
+| **Tool call duration** | Most tool calls finish within 30 seconds. Tools that wait for a result, such as a payment settling, can take longer, depending on the `maxWaitSeconds` you send. Keep `maxWaitSeconds` at 50 or below. |
+| **Client timeout** | Set it to at least 60 seconds. |
+| **Idle connections** | Closed after 60 seconds with no data. |
+| **Request size** | 4 MB at most. |
+
+When a request fails:
+
+- **HTTP 429:** wait for the number of seconds in `Retry-After`, then retry.
+- **HTTP 401:** refresh the access token, then retry.
+- **A failed read:** safe to retry.
+- **A payment or other write that timed out:** check its status before you try again, because it may have gone through.
+- **A tool that takes a `requestId`:** reuse the same one when you retry, so the action can't happen twice.
+
+The server never repeats a payment by itself.
+
 ## What a connection does not grant
 
 - **Approval is not open-ended spending.** A connected agent pays only for a purchase the user confirmed, within an amount the user approved with their passkey. It never receives the user's card number.
