@@ -19,12 +19,13 @@ Moca Chain mainnet is live. Add it to your wallet from [ChainList](https://chain
 | Block Time             | ~1 second                                                                                                   |
 | Finality               | Instant (single-block)                                                                                      |
 | Block Gas Limit        | 60,000,000                                                                                                  |
+| Transaction Gas Limit  | 16,777,216 per EVM transaction                                                                              |
 | Block Max Transactions | 800                                                                                                         |
 | Block Max Size         | 3 MB                                                                                                        |
 | Unbonding Time         | 21 days                                                                                                     |
-| EVM Compatibility      | Fully compatible (Evmos-based), supports Solidity contracts and Ethereum tooling (Metamask, Remix, Foundry) |
-| Smart Contract Version | Based on go-ethereum v1.10.26, with additional EIPs (3855, 3860, 1153, 5656, 6780)                          |
-| Cosmos-sdk             | v0.50.x                                                                                                     |
+| EVM Compatibility      | Fully compatible (Cosmos EVM), supports Solidity contracts and Ethereum tooling (Metamask, Remix, Foundry)  |
+| Smart Contract Version | Ethereum hardforks up to Osaka. Based on cosmos/evm v0.6.6 and go-ethereum v1.16.2                          |
+| Cosmos-sdk             | v0.53.x                                                                                                     |
 
 ## Moca Chain Testnet
 
@@ -41,12 +42,13 @@ Moca Chain mainnet is live. Add it to your wallet from [ChainList](https://chain
 | Block Time             | ~1 second                                                                                                   |
 | Finality               | Instant (single-block)                                                                                      |
 | Block Gas Limit        | 60,000,000                                                                                                  |
+| Transaction Gas Limit  | 16,777,216 per EVM transaction                                                                              |
 | Block Max Transactions | 2,400                                                                                                       |
 | Block Max Size         | 3 MB                                                                                                        |
 | Unbonding Time         | 21 days                                                                                                     |
-| EVM Compatibility      | Fully compatible (Evmos-based), supports Solidity contracts and Ethereum tooling (Metamask, Remix, Foundry) |
-| Smart Contract Version | Based on go-ethereum v1.10.26, with additional EIPs (3855, 3860, 1153, 5656, 6780)                          |
-| Cosmos-sdk             | v0.50.x                                                                                                     |
+| EVM Compatibility      | Fully compatible (Cosmos EVM), supports Solidity contracts and Ethereum tooling (Metamask, Remix, Foundry)  |
+| Smart Contract Version | Ethereum hardforks up to Osaka. Based on cosmos/evm v0.6.6 and go-ethereum v1.16.2                          |
+| Cosmos-sdk             | v0.53.x                                                                                                     |
 
 {/* Devnet (devnet-2) — hidden from UI; kept in source for internal reference.
 
@@ -65,13 +67,14 @@ For developers only
 | Consensus              | Proof-of-Stake (CometBFT)                                                                                   |
 | Block Time             | ~1 second                                                                                                   |
 | Finality               | Instant (single-block)                                                                                      |
-| Block Gas Limit        | 60,000,000                                                                                                  |
-| Block Max Transactions | 800                                                                                                         |
+| Block Gas Limit        | 200,000,000                                                                                                 |
+| Transaction Gas Limit  | 16,777,216 per EVM transaction                                                                              |
+| Block Max Transactions | 2,400                                                                                                       |
 | Block Max Size         | 3 MB                                                                                                        |
 | Unbonding Time         | 21 days                                                                                                     |
-| Min Gas Price          | 0amoca                                                                                                      |
-| EVM Compatibility      | Fully compatible (Evmos-based), supports Solidity contracts and Ethereum tooling (Metamask, Remix, Foundry) |
-| Smart Contract Version | Based on go-ethereum v1.10.26, with additional EIPs (3855, 3860, 1153, 5656, 6780)                          |
-| Cosmos-sdk             | v0.50.x                                                                                                     |
+| Min Gas Price          | 1 gwei (1000000000amoca)                                                                                    |
+| EVM Compatibility      | Fully compatible (Cosmos EVM), supports Solidity contracts and Ethereum tooling (Metamask, Remix, Foundry)  |
+| Smart Contract Version | Ethereum hardforks up to Osaka. Based on cosmos/evm v0.6.6 and go-ethereum v1.16.2                          |
+| Cosmos-sdk             | v0.53.x                                                                                                     |
 
 */}

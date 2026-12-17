@@ -1,6 +1,6 @@
 ---
 title: "Moca Chain architecture and technical design"
-description: "Moca Chain technical overview: EVMOS-based Layer 1 with CometBFT consensus, decentralized storage from BNB Greenfield, and cross-chain identity oracles."
+description: "Moca Chain technical overview: Cosmos EVM-based Layer 1 with CometBFT consensus, decentralized storage from BNB Greenfield, and cross-chain identity oracles."
 ---
 
 > _Moca Chain is a Layer 1 EVM-compatible blockchain purpose-built for decentralized identity, enabling chain-agnostic identity data issuance and verifications._
@@ -9,7 +9,7 @@ description: "Moca Chain technical overview: EVMOS-based Layer 1 with CometBFT c
   **Moca Chain mainnet is live** (EVM chain ID 2288). Add it to your wallet from [ChainList](https://chainlist.org/chain/2288), browse it on the [mainnet explorer](https://scan.mocachain.org), and see [Network information](/technicals/mocachain/network-information) for every endpoint.
 </Info>
 
-Moca Chain is built on EVMOS (a Cosmos SDK EVM implementation) and integrates Moca's adaptation of BNB Greenfield's decentralized storage. Oracles and bridges relay identity data to other chains, so Moca Chain becomes the single source of truth for identity while staying interoperable with the rest of Web3.
+Moca Chain is built on [Cosmos EVM](https://github.com/cosmos/evm) (the EVM implementation for the Cosmos SDK) and integrates Moca's adaptation of BNB Greenfield's decentralized storage. Oracles and bridges relay identity data to other chains, so Moca Chain becomes the single source of truth for identity while staying interoperable with the rest of Web3.
 
 This means Moca Chain:
 
@@ -27,7 +27,7 @@ CometBFT consensus with 1-second blocks and instant finality. Age checks, KYC ga
 
 ## Builder-ready
 
-EVM-compatible with transient storage (EIP-1153) and other Shanghai opcodes. Existing Solidity contracts port over with little to no rewrite, and standard Ethereum tooling (Hardhat, Foundry, Remix, MetaMask) works out of the box. Integration timelines move from quarters to days.
+EVM-compatible, with every Ethereum hardfork up to Osaka active. Existing Solidity contracts port over with little to no rewrite, and standard Ethereum tooling (Hardhat, Foundry, Remix, MetaMask) works out of the box. Integration timelines move from quarters to days.
 
 ## Decentralized credential storage (MCSP)
 
@@ -52,7 +52,7 @@ Proofs are relayed off Moca Chain via oracles and bridges. A single verification
 | -------------------------- | ---------------------------------------------------------------- |
 | Consensus                  | CometBFT                                                         |
 | Framework                  | Cosmos SDK                                                       |
-| EVM                        | Ethereum Compatible. LONDON instruction set. Based on EvmOS v12. |
+| EVM                        | Ethereum Compatible. Hardforks up to Osaka. Cosmos EVM v0.6.6.   |
 | Block Time                 | ~ 1 second                                                       |
 | Finality                   | Instant (single-block)                                           |
 | Native Token               | MOCA                                                             |
@@ -61,7 +61,7 @@ Proofs are relayed off Moca Chain via oracles and bridges. A single verification
 | Chain ID (mainnet)         | 2288 (0x8F0); Cosmos chain ID `moca_2288-1`                      |
 | Chain ID (testnet)         | 222888 (0x366a8)                                                 |
 | Max Transactions Per Block | 800                                                              |
-| Max Gas Limit              | 60,000,000                                                       |
+| Max Gas Limit              | 60,000,000 per block; 16,777,216 per EVM transaction             |
 | Validator Key Scheme       | ed25519                                                          |
 
 ## CometBFT consensus layer
@@ -77,16 +77,11 @@ Moca Chain uses CometBFT consensus and is governed by \$MOCA holders who decide 
 
 ## Cosmos SDK with EVM compatibility
 
-Moca Chain combines the Cosmos SDK with EVM functionality based on EVMOS in a single environment:
+Moca Chain combines the Cosmos SDK with EVM functionality based on Cosmos EVM in a single environment:
 
 - Cosmos \$MOCA and EVM \$MOCA are the same currency, managed by the same bank keeper module
 - All addresses on chain look like EVM addresses (e.g., 0x1234...7890)
-- The EVM runs the LONDON instruction set with selected SHANGHAI opcodes:
-  - EIP-3855
-  - EIP-3860
-  - EIP-1153 (transient storage)
-  - EIP-5656
-  - EIP-6780
+- The EVM runs every Ethereum hardfork up to Osaka, including transient storage (EIP-1153) and account delegation (EIP-7702)
 
 [More on EVM compatibility →](/technicals/mocachain/evm-compatibility)
 
