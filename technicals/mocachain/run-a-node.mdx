@@ -14,17 +14,27 @@ This guide sets up a full node that joins Mainnet or Testnet with state sync. A 
 
 ## Current release
 
-Mainnet and Testnet both run **`mocad` v1.5.1**. Use this version for a new node; a node on an older version cannot follow the chain.
+Mainnet and Testnet run different versions of `mocad`. Use the one your network runs; a node on another version cannot follow the chain.
 
-Check the version the network runs at any time:
+| Network | `mocad` version |
+| ------- | --------------- |
+| Mainnet | **v1.5.1**      |
+| Testnet | **v2.0.0**      |
+
+Mainnet governance is voting on the upgrade to v2.0.0 (proposal 16). If it passes, Mainnet switches at block 38,567,400, expected on 21 December 2026. From that block on, use v2.0.0 on Mainnet too.
+
+Check the version a network runs at any time:
 
 ```bash
+# Mainnet
 curl -s https://tm-rpc.mocachain.org/abci_info | jq -r '.result.response.version'
-# 1.5.1
+
+# Testnet
+curl -s https://testnet-lcd.mocachain.org/abci_info | jq -r '.result.response.version'
 ```
 
 <Warning>
-Pin the image or binary to the release above. Do not use the `latest` Docker tag: it can point to a release that Mainnet and Testnet have not upgraded to yet.
+Pin the image or binary to your network's version. Do not use the `latest` Docker tag: it can point to a release that your network does not run.
 </Warning>
 
 ## Network information
@@ -81,7 +91,7 @@ export MOCA_HOME=$HOME/.mocad
 export CHAIN_ID=moca_222888-1
 export RPC=https://testnet-lcd.mocachain.org
 export LCD=https://testnet-api.mocachain.org
-export MOCAD_VERSION=v1.5.1
+export MOCAD_VERSION=v2.0.0
 export MOCA_HOME=$HOME/.mocad
 ```
 
@@ -98,7 +108,7 @@ The image on [GitHub Container Registry](https://github.com/mocachain/moca/pkgs/
 ```bash
 docker pull ghcr.io/mocachain/mocad:$MOCAD_VERSION
 docker run --rm ghcr.io/mocachain/mocad:$MOCAD_VERSION version
-# 1.5.1
+# prints MOCAD_VERSION without the leading "v"
 ```
 
 ### Option B: Release binary
@@ -118,7 +128,7 @@ grep " ${TARBALL}\$" checksums.txt | shasum -a 256 -c -
 tar -xzf "$TARBALL" bin/mocad
 sudo install -m 0755 bin/mocad /usr/local/bin/mocad
 mocad version
-# 1.5.1
+# prints MOCAD_VERSION without the leading "v"
 ```
 
 <Note>
@@ -134,7 +144,7 @@ git checkout $MOCAD_VERSION
 make build
 sudo install -m 0755 build/mocad /usr/local/bin/mocad
 mocad version
-# 1.5.1
+# prints MOCAD_VERSION without the leading "v"
 ```
 
 ## 3. Initialize the node
@@ -237,6 +247,10 @@ docker run -d --name mocad --restart unless-stopped \
 docker logs -f mocad
 ```
 
+<Note>
+By default the REST API (port 1317) is off and the EVM JSON-RPC (port 8545) listens only inside the container. To use them from the host, set `enable = true` and `address = "tcp://0.0.0.0:1317"` under `[api]`, and `address = "0.0.0.0:8545"` under `[json-rpc]`, in `$MOCA_HOME/config/app.toml`. Then add `-p 127.0.0.1:1317:1317 -p 127.0.0.1:8545:8545` to the command above.
+</Note>
+
 ### Using the binary (Options B and C)
 
 Run `mocad` directly:
@@ -263,13 +277,13 @@ For a long-running node, run the same command from a process manager such as sys
 
 ## 8. Check that the node is syncing
 
-State sync first discovers and restores a snapshot, which can take several minutes. Then the node fetches the remaining blocks. Restoring the snapshot uses more than 6 GB of memory, so make sure the machine meets the memory requirements above.
+State sync first discovers and restores a snapshot. This can take 30 minutes or more, and `latest_block_height` stays at `0` until it finishes. Then the node fetches the remaining blocks. Restoring the snapshot uses more than 6 GB of memory, so make sure the machine meets the memory requirements above.
 
 ```bash
-curl -s http://127.0.0.1:26657/status | jq '.result.sync_info | {latest_block_height, catching_up}'
+curl -s http://127.0.0.1:26657/status | jq '.result.sync_info | {latest_block_height, latest_block_time, catching_up}'
 ```
 
-`latest_block_height` should increase. The node is fully synced when `catching_up` is `false`.
+`latest_block_height` should increase. The node is fully synced when `latest_block_time` is within a few seconds of the current time (UTC). Do not rely on `catching_up` alone: after state sync it can be `false` while the node is still thousands of blocks behind. If that happens, restart the node and it catches up faster.
 
 ## Upgrades
 
