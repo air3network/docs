@@ -12,10 +12,12 @@ Critical information in this section may be subject to change as the network is 
 
 ## How a validator joins
 
-On Moca Chain a new validator joins through governance. You send two transactions:
+On Moca Chain a new validator joins through governance. Two things must be on chain:
 
-1. **Grant:** you give the governance module permission (an authz grant) to delegate your self-bond to your own validator, up to a limit you set.
-2. **Create-validator proposal:** you submit a governance proposal that contains a `MsgCreateValidator` message, with your deposit.
+1. **Grant:** permission (an authz grant) for the governance module to delegate your self-bond to your own validator, up to the amount in the proposal.
+2. **Create-validator proposal:** a governance proposal that contains a `MsgCreateValidator` message, with your deposit.
+
+You can send both in one transaction, or send the grant first and then the proposal. [Step 5](#5-submit-the-proposal) shows both options.
 
 Existing validators then vote on the proposal. When it passes, the governance module creates your validator and uses the grant to bond your self-delegation, and your node starts signing blocks.
 
@@ -180,9 +182,31 @@ What the fields mean:
 - **`from`**: the governance module account, which executes the message. It is `0x7b5Fe22B5446f7C62Ea27B8BD71CeF94e03f3dF2` on every network; confirm with `curl -s "$LCD/cosmos/auth/v1beta1/module_accounts/gov" | jq`.
 - **`deposit`**: the proposal deposit. Pay the full deposit now so that voting starts right away.
 
-## 5. Grant the governance module permission to bond your stake
+## 5. Submit the proposal
 
-The grant covers only delegations to your own validator, up to the self-bond in the proposal. It has no expiry, so it stays valid through the voting period.
+Pick one option. Both put the same grant and the same proposal on chain. The grant covers only delegations to your own validator, up to your self-bond, and it has no expiry, so it stays valid through the voting period.
+
+<Note>
+Set `--gas` explicitly as shown. In `mocad` v1.5.1, `--gas auto` sets the fee itself from the RPC node's minimum gas price, so it fails when combined with `--gas-prices`, and fails against a node whose minimum gas price is zero. From v2.0.0, `--gas auto --gas-adjustment 1.5 --gas-prices 1000000000amoca` works.
+</Note>
+
+The fee of each transaction is its gas limit times the minimum gas price of 1 gwei (`1000000000amoca`), so either option costs about 0.001 MOCA.
+
+### Option A: one transaction
+
+`mocad tx staking create-validator` sends the grant and the proposal together:
+
+```bash
+mocad tx staking create-validator ./create_validator_proposal.json \
+  --from validator --keyring-backend $KEYRING --home "$MOCA_HOME" \
+  --chain-id $CHAIN_ID --node $RPC \
+  --gas 1000000 --gas-prices 1000000000amoca \
+  --output json -y | tee submit.json | jq '{code, txhash}'
+```
+
+### Option B: grant, then proposal
+
+Use this option to review the grant on chain before you submit the proposal. Send the grant:
 
 ```bash
 mocad tx authz grant $GOV_ADDR delegate \
@@ -192,25 +216,13 @@ mocad tx authz grant $GOV_ADDR delegate \
   --gas 200000 --gas-prices 1000000000amoca -y
 ```
 
-The fee is the gas limit times the minimum gas price of 1 gwei (`1000000000amoca`), so this transaction costs 0.0002 MOCA.
-
-<Note>
-Set `--gas` explicitly as shown. In `mocad` v1.5.1, `--gas auto` sets the fee itself from the RPC node's minimum gas price, so it fails when combined with `--gas-prices`, and fails against a node whose minimum gas price is zero. From v2.0.0, `--gas auto --gas-adjustment 1.5 --gas-prices 1000000000amoca` works.
-</Note>
-
-Wait a few seconds, then check that the grant is on chain before you continue:
+Wait a few seconds, then check that the grant is on chain:
 
 ```bash
 curl -s "$LCD/cosmos/authz/v1beta1/grants?granter=$VALIDATOR_ADDR&grantee=$GOV_ADDR" | jq '.grants[].authorization'
 ```
 
-The output shows your self-bond under `max_tokens` and your operator address under `allow_list`.
-
-<Warning>
-Do not skip this step. Without the grant, the proposal can still get enough votes, but it then ends as `PROPOSAL_STATUS_FAILED` with the reason `authorization not found`, and your validator is not created.
-</Warning>
-
-## 6. Submit the create-validator proposal
+The output shows your self-bond under `max_tokens` and your operator address under `allow_list`. Then submit the proposal:
 
 ```bash
 mocad tx gov submit-proposal ./create_validator_proposal.json \
@@ -220,7 +232,13 @@ mocad tx gov submit-proposal ./create_validator_proposal.json \
   --output json -y | tee submit.json | jq '{code, txhash}'
 ```
 
-`code: 0` means the transaction was accepted. Wait a few seconds, then get the proposal ID from it:
+<Warning>
+`gov submit-proposal` does not send the grant. Without the grant, the proposal can still get enough votes, but it then ends as `PROPOSAL_STATUS_FAILED` with the reason `authorization not found`, and your validator is not created.
+</Warning>
+
+### Get the proposal ID
+
+With either option, `code: 0` means the transaction was accepted. Wait a few seconds, then get the proposal ID from it:
 
 ```bash
 TXHASH=$(jq -r .txhash submit.json)
@@ -233,7 +251,7 @@ curl -s "$LCD/cosmos/gov/v1/proposals/$PROPOSAL_ID" | jq '.proposal | {id, statu
 
 The status should be `PROPOSAL_STATUS_VOTING_PERIOD`.
 
-## 7. Get the proposal voted through
+## 6. Get the proposal voted through
 
 Share the proposal ID with the Moca Chain team and the existing validators so they can review and vote on it. Keep your node running and synced while you wait.
 
@@ -255,7 +273,7 @@ mocad tx authz revoke $GOV_ADDR /cosmos.staking.v1beta1.MsgDelegate \
   --gas 200000 --gas-prices 1000000000amoca -y
 ```
 
-## 8. Confirm the validator is active
+## 7. Confirm the validator is active
 
 When the voting period ends and the proposal has passed, the status becomes `PROPOSAL_STATUS_PASSED` and your validator is created in the same block.
 
