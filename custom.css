@@ -343,6 +343,10 @@ header a[href="https://air3.com/partner-with-us"] > :is(svg, img) {
   border-right: 1px solid var(--air-border-divider);
 }
 
+#sidebar-content {
+  padding-left: 10px;
+}
+
 @media (min-width: 1024px) {
   body:not(:has(.docs-landing)) #sidebar {
     width: var(--docs-sidebar-width);
