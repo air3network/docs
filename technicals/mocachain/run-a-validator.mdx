@@ -12,14 +12,12 @@ Critical information in this section may be subject to change as the network is 
 
 ## How a validator joins
 
-On Moca Chain a new validator joins through governance. You submit a proposal that contains a `MsgCreateValidator` message. When the proposal passes, the governance module creates your validator and bonds your self-delegation, which you authorize it to make on your behalf.
+On Moca Chain a new validator joins through governance. You send two transactions:
 
-`mocad tx staking create-validator` does both in one transaction:
+1. **Grant:** you give the governance module permission (an authz grant) to delegate your self-bond to your own validator, up to a limit you set.
+2. **Create-validator proposal:** you submit a governance proposal that contains a `MsgCreateValidator` message, with your deposit.
 
-1. It grants the governance module permission (an authz grant) to delegate your self-bond to your own validator, up to the amount in the proposal.
-2. It submits the governance proposal with your deposit.
-
-Existing validators then vote on the proposal. If it passes, your node starts signing blocks.
+Existing validators then vote on the proposal. When it passes, the governance module creates your validator and uses the grant to bond your self-delegation, and your node starts signing blocks.
 
 ## Hardware requirements
 
@@ -128,6 +126,7 @@ MONIKER="my-validator"
 SELF_BOND=500000000000000000000000        # 500,000 MOCA in amoca (1 MOCA = 10^18 amoca)
 MIN_SELF_BOND=500000000000000000000000    # at least the network minimum
 DEPOSIT=50000000000000000000000amoca      # 50,000 MOCA
+GOV_ADDR=0x7b5Fe22B5446f7C62Ea27B8BD71CeF94e03f3dF2   # governance module account
 
 cat > create_validator_proposal.json <<EOF
 {
@@ -157,7 +156,7 @@ cat > create_validator_proposal.json <<EOF
         "denom": "amoca",
         "amount": "${SELF_BOND}"
       },
-      "from": "0x7b5Fe22B5446f7C62Ea27B8BD71CeF94e03f3dF2",
+      "from": "${GOV_ADDR}",
       "relayer_address": "${RELAYER_ADDR}",
       "challenger_address": "${CHALLENGER_ADDR}",
       "bls_key": "${VALIDATOR_BLS}",
@@ -181,21 +180,45 @@ What the fields mean:
 - **`from`**: the governance module account, which executes the message. It is `0x7b5Fe22B5446f7C62Ea27B8BD71CeF94e03f3dF2` on every network; confirm with `curl -s "$LCD/cosmos/auth/v1beta1/module_accounts/gov" | jq`.
 - **`deposit`**: the proposal deposit. Pay the full deposit now so that voting starts right away.
 
-## 5. Submit the proposal
+## 5. Grant the governance module permission to bond your stake
+
+The grant covers only delegations to your own validator, up to the self-bond in the proposal. It has no expiry, so it stays valid through the voting period.
 
 ```bash
-mocad tx staking create-validator ./create_validator_proposal.json \
+mocad tx authz grant $GOV_ADDR delegate \
+  --spend-limit "${SELF_BOND}amoca" --allowed-validators $VALIDATOR_ADDR \
+  --from validator --keyring-backend $KEYRING --home "$MOCA_HOME" \
+  --chain-id $CHAIN_ID --node $RPC \
+  --gas 200000 --gas-prices 1000000000amoca -y
+```
+
+The fee is the gas limit times the minimum gas price of 1 gwei (`1000000000amoca`), so this transaction costs 0.0002 MOCA.
+
+<Note>
+Set `--gas` explicitly as shown. In `mocad` v1.5.1, `--gas auto` sets the fee itself from the RPC node's minimum gas price, so it fails when combined with `--gas-prices`, and fails against a node whose minimum gas price is zero. From v2.0.0, `--gas auto --gas-adjustment 1.5 --gas-prices 1000000000amoca` works.
+</Note>
+
+Wait a few seconds, then check that the grant is on chain before you continue:
+
+```bash
+curl -s "$LCD/cosmos/authz/v1beta1/grants?granter=$VALIDATOR_ADDR&grantee=$GOV_ADDR" | jq '.grants[].authorization'
+```
+
+The output shows your self-bond under `max_tokens` and your operator address under `allow_list`.
+
+<Warning>
+Do not skip this step. Without the grant, the proposal can still get enough votes, but it then ends as `PROPOSAL_STATUS_FAILED` with the reason `authorization not found`, and your validator is not created.
+</Warning>
+
+## 6. Submit the create-validator proposal
+
+```bash
+mocad tx gov submit-proposal ./create_validator_proposal.json \
   --from validator --keyring-backend $KEYRING --home "$MOCA_HOME" \
   --chain-id $CHAIN_ID --node $RPC \
   --gas 1000000 --gas-prices 1000000000amoca \
   --output json -y | tee submit.json | jq '{code, txhash}'
 ```
-
-The fee is the gas limit times the minimum gas price of 1 gwei (`1000000000amoca`), so this transaction costs 0.001 MOCA.
-
-<Note>
-Set `--gas` explicitly as shown. In `mocad` v1.5.1, `--gas auto` sets the fee itself from the RPC node's minimum gas price, so it fails when combined with `--gas-prices`, and fails against a node whose minimum gas price is zero. From v2.0.0, `--gas auto --gas-adjustment 1.5 --gas-prices 1000000000amoca` works.
-</Note>
 
 `code: 0` means the transaction was accepted. Wait a few seconds, then get the proposal ID from it:
 
@@ -210,7 +233,7 @@ curl -s "$LCD/cosmos/gov/v1/proposals/$PROPOSAL_ID" | jq '.proposal | {id, statu
 
 The status should be `PROPOSAL_STATUS_VOTING_PERIOD`.
 
-## 6. Get the proposal voted through
+## 7. Get the proposal voted through
 
 Share the proposal ID with the Moca Chain team and the existing validators so they can review and vote on it. Keep your node running and synced while you wait.
 
@@ -223,7 +246,16 @@ mocad tx gov vote <PROPOSAL_ID> yes \
   --gas 200000 --gas-prices 1000000000amoca -y
 ```
 
-## 7. Confirm the validator is active
+If the proposal is rejected and you do not plan to submit another one, remove the grant:
+
+```bash
+mocad tx authz revoke $GOV_ADDR /cosmos.staking.v1beta1.MsgDelegate \
+  --from validator --keyring-backend $KEYRING --home "$MOCA_HOME" \
+  --chain-id $CHAIN_ID --node $RPC \
+  --gas 200000 --gas-prices 1000000000amoca -y
+```
+
+## 8. Confirm the validator is active
 
 When the voting period ends and the proposal has passed, the status becomes `PROPOSAL_STATUS_PASSED` and your validator is created in the same block.
 
