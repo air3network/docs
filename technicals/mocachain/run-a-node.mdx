@@ -29,10 +29,10 @@ Pin the image or binary to the release above. Do not use the `latest` Docker tag
 
 ## Network information
 
-| Network | Chain ID        | EVM Chain ID | RPC (CometBFT)                         | REST (Cosmos LCD)                   |
-| ------- | --------------- | ------------ | -------------------------------------- | ----------------------------------- |
-| Mainnet | `moca_2288-1`   | 2288         | `https://tm-rpc.mocachain.org`         | `https://lcd-api.mocachain.org`     |
-| Testnet | `moca_222888-1` | 222888       | `https://tm-rpc.testnet.mocachain.dev` | `https://api.testnet.mocachain.dev` |
+| Network | Chain ID        | EVM Chain ID | RPC (CometBFT)                      | REST (Cosmos LCD)                   |
+| ------- | --------------- | ------------ | ----------------------------------- | ----------------------------------- |
+| Mainnet | `moca_2288-1`   | 2288         | `https://tm-rpc.mocachain.org`      | `https://lcd-api.mocachain.org`     |
+| Testnet | `moca_222888-1` | 222888       | `https://testnet-lcd.mocachain.org` | `https://testnet-api.mocachain.org` |
 
 ## System requirements
 
@@ -79,8 +79,8 @@ export MOCA_HOME=$HOME/.mocad
 
 ```bash Testnet
 export CHAIN_ID=moca_222888-1
-export RPC=https://tm-rpc.testnet.mocachain.dev
-export LCD=https://api.testnet.mocachain.dev
+export RPC=https://testnet-lcd.mocachain.org
+export LCD=https://testnet-api.mocachain.org
 export MOCAD_VERSION=v1.5.1
 export MOCA_HOME=$HOME/.mocad
 ```
