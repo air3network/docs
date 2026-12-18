@@ -14,14 +14,7 @@ This guide sets up a full node that joins Mainnet or Testnet with state sync. A 
 
 ## Current release
 
-Mainnet and Testnet run different versions of `mocad`. Use the one your network runs; a node on another version cannot follow the chain.
-
-| Network | `mocad` version |
-| ------- | --------------- |
-| Mainnet | **v1.5.1**      |
-| Testnet | **v2.0.0**      |
-
-Mainnet governance is voting on the upgrade to v2.0.0 (proposal 16). If it passes, Mainnet switches at block 38,567,400, expected on 21 December 2026. From that block on, use v2.0.0 on Mainnet too.
+Mainnet and Testnet both run `mocad` **v2.0.0**. A node on another version cannot follow the chain.
 
 Check the version a network runs at any time:
 
@@ -83,7 +76,7 @@ Export these variables in the shell you use for the rest of this guide. Every la
 export CHAIN_ID=moca_2288-1
 export RPC=https://tm-rpc.mocachain.org
 export LCD=https://lcd-api.mocachain.org
-export MOCAD_VERSION=v1.5.1
+export MOCAD_VERSION=v2.0.0
 export MOCA_HOME=$HOME/.mocad
 ```
 
