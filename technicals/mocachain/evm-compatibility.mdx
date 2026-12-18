@@ -16,22 +16,17 @@ As a result
 
 Every Ethereum hardfork up to and including Osaka is active. Moca Chain runs Cosmos EVM v0.6.6 with go-ethereum v1.16.2. Notable EIPs:
 
-| EIP      | What it adds                                              | Hardfork |
-| -------- | --------------------------------------------------------- | -------- |
-| EIP-3855 | `PUSH0` opcode                                            | Shanghai |
-| EIP-1153 | Transient storage (`TLOAD` and `TSTORE`)                  | Cancun   |
-| EIP-5656 | `MCOPY` opcode                                            | Cancun   |
-| EIP-7702 | Externally owned accounts can delegate to a contract      | Prague   |
-| EIP-7825 | Gas limit of one transaction is capped at 16,777,216      | Osaka    |
-| EIP-7939 | `CLZ` (count leading zeros) opcode                        | Osaka    |
+| EIP      | What it adds                                                              | Hardfork |
+| -------- | ------------------------------------------------------------------------- | -------- |
+| EIP-3855 | `PUSH0` opcode                                                            | Shanghai |
+| EIP-1153 | Transient storage (`TLOAD` and `TSTORE`)                                  | Cancun   |
+| EIP-5656 | `MCOPY` opcode                                                            | Cancun   |
+| EIP-6780 | `SELFDESTRUCT` deletes a contract only in the transaction that created it | Cancun   |
+| EIP-7702 | Externally owned accounts can delegate to a contract                      | Prague   |
+| EIP-7825 | Gas limit of one transaction is capped at 16,777,216                      | Osaka    |
+| EIP-7939 | `CLZ` (count leading zeros) opcode                                        | Osaka    |
 
 > _To learn what each EIP entails, check out the [EIP registry](https://eips.ethereum.org/)._
-
-## Differences to plan for
-
-- **Gas per transaction:** a transaction with a gas limit above 16,777,216 is rejected, even though a block holds 60,000,000 gas. Split larger deployments and batches into several transactions.
-- **Blobs:** blob transactions (EIP-4844) and the `BLOBBASEFEE` opcode are not supported.
-- **Randomness:** `PREVRANDAO` (`block.prevrandao` in Solidity) returns a constant. Do not use it as a source of randomness.
 
 <Warning>
 **Feedback wanted!**
