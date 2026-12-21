@@ -32,7 +32,7 @@ Critical information in this section may be subject to change as the network is 
 
 **Compilation dependencies:**
 
-- **Golang:** MCSP is written in Golang, and you need to install version 1.23+.
+- **Golang:** MCSP is written in Golang, and you need to install version 1.26.11+.
 - **Buf:** A new way of working with Protocol Buffers. MCSP uses Buf to manage proto files.
 - **protoc-gen-gocosmos:** Protocol Buffers for Go with Gadgets. MCSP uses this protobuf compiler to generate `pb.go` files.
 - **mockgen:** A mocking framework for the Go programming language that is used in unit tests.
@@ -42,6 +42,9 @@ Critical information in this section may be subject to change as the network is 
 # clone source code
 git clone https://github.com/mocachain/moca-storage-provider.git
 cd moca-storage-provider/
+
+# checkout the release built for Moca Chain v2.0.0
+git checkout v1.5.0
 
 # install dependent tools: buf, protoc-gen-gocosmos and mockgen
 make install-tools
@@ -139,6 +142,7 @@ The following lists the recommended hardware requirements:
 ```bash
 git clone https://github.com/mocachain/moca.git
 cd moca
+git checkout tags/v2.0.0
 make build
 ```
 
@@ -168,6 +172,7 @@ bash ./deployment/localup/localup.sh export_sps 1 2 > sp.json
 ```bash
 git clone https://github.com/mocachain/moca-storage-provider.git
 cd moca-storage-provider
+git checkout v1.5.0
 make build
 ```
 
@@ -1021,7 +1026,7 @@ BsDBWriteAddress = 'localhost:3306'
 
 #### FundingPrivateKey
 
-There is no need to write `FundingPrivateKey` in `config.toml`. It should be kept in a cold wallet for safety.
+Do not set `FundingPrivateKey` in `config.toml` or `SIGNER_FUNDING_PRIV_KEY` in the environment: the storage provider does not start if either is present. Keep the funding key in a cold wallet for safety.
 
 #### Rcmgr
 

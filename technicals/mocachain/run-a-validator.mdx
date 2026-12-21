@@ -187,7 +187,7 @@ What the fields mean:
 Pick one option. Both put the same grant and the same proposal on chain. The grant covers only delegations to your own validator, up to your self-bond, and it has no expiry, so it stays valid through the voting period.
 
 <Note>
-Set `--gas` explicitly as shown. In `mocad` v1.5.1, `--gas auto` sets the fee itself from the RPC node's minimum gas price, so it fails when combined with `--gas-prices`, and fails against a node whose minimum gas price is zero. From v2.0.0, `--gas auto --gas-adjustment 1.5 --gas-prices 1000000000amoca` works.
+To let `mocad` estimate the gas, replace the `--gas` value shown with `--gas auto --gas-adjustment 1.5`.
 </Note>
 
 The fee of each transaction is its gas limit times the minimum gas price of 1 gwei (`1000000000amoca`), so either option costs about 0.001 MOCA.

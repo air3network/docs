@@ -1,9 +1,9 @@
 ---
 title: "Moca Chain EVM Compatibility"
-description: "Moca Chain EVM compatibility — deploy Ethereum smart contracts unchanged on an EVMOS-based L1, supporting LONDON opcodes plus partial SHANGHAI support."
+description: "Moca Chain EVM compatibility — deploy Ethereum smart contracts unchanged on a Cosmos EVM-based L1 that supports Ethereum hardforks up to Osaka."
 ---
 
-Moca Chain is a blockchain platform developed based on EVMOS (aka Cosmos EVM), which is a trusted Ethereum Virtual Machine (EVM) within the Cosmos ecosystem. Evmos provides EVM compatibility, enabling Moca Chain to run Ethereum smart contracts.
+Moca Chain is a blockchain platform built on [Cosmos EVM](https://github.com/cosmos/evm), the Ethereum Virtual Machine (EVM) implementation of the Cosmos ecosystem. Cosmos EVM enables Moca Chain to run Ethereum smart contracts.
 
 This compatibility means that developers can write and deploy the same smart contracts on Moca Chain and other EVM-compatible blockchains without requiring significant code modifications. Additionally, through EVM, smart contracts can interact with other EVM-compatible blockchains, making the development of multi-chain DApps possible.
 
@@ -12,13 +12,20 @@ As a result
 - Cosmos \$MOCA and EVM \$MOCA are the same currency, managed by the same bank keeper module
 - Moca uses moca-cosmos-sdk accounts so it only has EVM addresses (e.g. `0x1234...7890`)
 
-Currently, EVM runs the LONDON instruction set, with support for some SHANGHAI opcodes, including
+## Supported hardforks
 
-- EIP-3855
-- EIP-3860
-- EIP-1153
-- EIP-5656
-- EIP-6780
+Every Ethereum hardfork up to and including Osaka is active. Moca Chain runs Cosmos EVM v0.6.6 with go-ethereum v1.16.2. Notable EIPs:
+
+| EIP      | What it adds                                                              | Hardfork |
+| -------- | ------------------------------------------------------------------------- | -------- |
+| EIP-3855 | `PUSH0` opcode                                                            | Shanghai |
+| EIP-3860 | Contract creation code is limited to 49,152 bytes and metered             | Shanghai |
+| EIP-1153 | Transient storage (`TLOAD` and `TSTORE`)                                  | Cancun   |
+| EIP-5656 | `MCOPY` opcode                                                            | Cancun   |
+| EIP-6780 | `SELFDESTRUCT` deletes a contract only in the transaction that created it | Cancun   |
+| EIP-7702 | Externally owned accounts can delegate to a contract                      | Prague   |
+| EIP-7825 | Gas limit of one transaction is capped at 16,777,216                      | Osaka    |
+| EIP-7939 | `CLZ` (count leading zeros) opcode                                        | Osaka    |
 
 > _To learn what each EIP entails, check out the [EIP registry](https://eips.ethereum.org/)._
 
