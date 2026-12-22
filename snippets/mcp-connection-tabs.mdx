@@ -1,4 +1,22 @@
 <Tabs>
+  <Tab title="Grok Bot">
+    <Steps>
+      <Step title="Add the Moca Network MCP server to Grok Bot">
+        1. In Grok Bot, open **Connect apps**.
+        2. Choose **Add a custom connector**.
+        3. Enter a name, such as `AIR3`, and select **Remote HTTPS**.
+        4. Enter the server URL `https://docs.air3.com/mcp`. Leave HTTP headers and Client ID empty.
+        5. Choose **Add plugin**.
+      </Step>
+
+      <Step title="Test the connection">
+        In a Grok Bot chat, ask a question about AIR Kit. Grok Bot should use the MocaNetwork connector to search these docs.
+      </Step>
+    </Steps>
+
+    See the [Grok Bot documentation](https://docs.grok.com/grok-bot/computer-and-apps) for more details.
+  </Tab>
+
   <Tab title="Claude">
     <Steps>
       <Step title="Add the Moca Network MCP server to Claude">

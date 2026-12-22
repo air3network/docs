@@ -51,7 +51,20 @@
       "chatgpt",
       "claude",
       "perplexity",
-      "grok",
+      {
+        "title": "Open in Grok Bot",
+        "description": "Ask questions about this page",
+        "icon": "/images/grok-bot.svg",
+        "href": {
+          "base": "https://cursor.com/grok-bot/link/v1/prompt",
+          "query": [
+            {
+              "key": "text",
+              "value": "Read from https://docs.air3.com$path.md so I can ask questions about it."
+            }
+          ]
+        }
+      },
       "add-mcp"
     ]
   },
