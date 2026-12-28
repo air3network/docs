@@ -14,6 +14,7 @@ description: "Resolve common AIR Kit Flutter integration issues — installation
 
 | Issue | What to try |
 |-------|-------------|
+| Production sign-in fails | Install the app from Google Play on a certified device. Use a [Play internal testing track or staging](/get-started/sdks/flutter/android-setup#production-sign-in) for test builds. Sideloaded apps, rooted devices, and emulators are blocked in production. |
 | Passkey / asset links | [Android setup](/get-started/sdks/flutter/android-setup): `strings.xml`, manifest `meta-data`, signing cert allowlisting |
 | `minSdk` / manifest merge errors | Set `minSdk` 26+, `compileSdk` 34+ |
 

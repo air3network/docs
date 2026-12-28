@@ -7,7 +7,7 @@ description: "Install the AIR Kit Web SDK from npm, then create and initialize t
 ## Install
 
 <Info>
-**Latest version:** `1.13.0` — install with `npm i @mocanetwork/airkit`, or omit the version tag to get the latest release from npm. See [Release notes](/api-reference/release-notes) for changes and migration guidance.
+The latest Web SDK version is `1.15.0`. See [Release notes](/api-reference/release-notes) for SDK and production changes.
 </Info>
 
 ```bash
@@ -44,6 +44,12 @@ await airService.login();
 Once `AirService` is initialized, you can use it to authenticate users. See [Login](/get-started/authentication/login).
 
 AIR Kit bundles `en`, `ja`, `ko`, `tr`, and `vi`. To customize copy or add languages, use hosted JSON in partner configuration. See [Language support](/get-started/customization/language).
+
+## Production setup
+
+Set `buildEnv` to `BUILD_ENV.PRODUCTION` to use mainnet credentials by default. If your issuers and programs still use testnet, [set `credentialNetwork` to `"testnet"`](/get-started/environments/about#keep-using-testnet-in-production).
+
+If your Content Security Policy lists `account-mainnet.air3.com`, add `account.air3.com` alongside it. The next Web SDK will use `account.air3.com` for both networks.
 
 ## Next steps
 

@@ -31,7 +31,7 @@ This page lists every key and token in an AIR integration, and the cryptographic
 | Token | Signed by | Key claims | Lifetime | Verified by |
 | --- | --- | --- | --- | --- |
 | **Partner JWT** | Partner login key | `partnerId`, `scope` (`issue` / `verify`), `email` (Custom Auth, `initialize-user`), `exp`. Header `kid`. | Short. 5 minutes recommended. | AIR, against your JWKS |
-| **Partner access token** | AIR | The user's AIR Kit session | Session-bound | AIR (`x-partner-access-token`) |
+| **Partner access token** | AIR | The user's AIR Kit session | Session-bound | Your backend and [Agent API key routes](/api-reference/agents/introduction#authentication) that require `x-partner-access-token`. [AIR API user endpoints reject it](/get-started/authentication/sessions#login-result-token). |
 | **Issuer JWT** (inside the SD-JWT) | Issuer signing key | `iss`, `sub`, `vct`, `id`, `nonce` (revocation), `iat`, `exp`, `cnf.jwk`, `status`, `_sd`, `_sd_alg` | Until `exp` | Any verifier, via `did:web` |
 | **KB-JWT** | Holder signing key | `typ: kb+jwt`, `alg: ES256`. `nonce`, `aud` (= `programId`), `iat`, `sd_hash` | Your freshness window, for example 5 minutes | Verifier backend, against `cnf.jwk` |
 | **Status list JWT** | Issuer signing key | Compressed bit array (`application/statuslist+jwt`). No `exp`. | Verifier cache policy | Verifiers, against issuer keys |
@@ -66,7 +66,7 @@ This page lists every key and token in an AIR integration, and the cryptographic
 
 | Key | How to rotate safely |
 | --- | --- |
-| Partner login key | Publish the new key in the JWKS, switch signing, then remove the old key once outstanding JWTs have expired |
+| Partner login key | Publish the new key in the JWKS, switch signing, then remove the old key once outstanding JWTs have expired. AIR [stops accepting the old key within a minute](/get-started/authentication/jwks-endpoint#rotate-partner-signing-keys) of removal. |
 | Issuer signing key | Add the new key to the JWKS and DID document first. Keep the old key published while any credential signed with it is unexpired, because its `kid` points there. |
 | Issuer host | Do not change it. It is the issuer DID. |
 | `agentApiKey` | Rotate on suspected leak. Rotate, then revoke, on user disconnect. |

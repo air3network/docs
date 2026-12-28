@@ -11,11 +11,16 @@ These errors apply to the AIR Kit REST API (e.g. [Issuance API](/api-reference/i
 
 | HTTP status | Likely cause | How to fix |
 | --- | --- | --- |
+| 400 | `INVALID_PARAMETER` on sign-in | Check that `x-partner-id` is a valid Partner ID for the environment. |
 | 400 | Missing or invalid request fields | Verify `holderDid`, `schemaId`, `expiresAt`, `data`, `iv`, `authTag`, `encryptedKey`, and `externalId` are present and correctly typed, and that the credential data matches your schema. |
+| 401 | Partner access token sent to an AIR API user endpoint | Stop sending the token from `getAccessToken()` to user endpoints. See [Sessions and user info](/get-started/authentication/sessions#login-result-token). |
+| 401 | Deactivated partner | Check the partner account status. Credential storage access ends immediately on deactivation. |
 | 401 | Invalid or expired Partner JWT | Verify the JWT is not expired (`exp`), the signature matches your JWKS key, `kid` in the header maps to the correct key, and `typ: "JWT"` is set. |
 | 403 | Feature not enabled or schema not allowed | Confirm credential issuance is enabled for your partner account in the Developer Dashboard. Check that your `issuerDid` owns the schema. |
 | 404 | Unknown issuer DID or program ID | Double-check `issuerDid` and `credentialId` values against the Developer Dashboard. |
+| 404 | Retired credential fee or verifier incentive endpoint | Remove the call from your integration. |
 | 409 | User consent rejected or duplicate conflict | The user has denied consent for credentials issued on their behalf, or a duplicate credential already exists for this user + schema. Dedupe before reissuing. |
+| 410 | Retired verification payment recording endpoint | Stop recording verification payments. Retrying will return the same status. |
 | 429 | Rate limited | Back off and retry — see [Rate limiting](/help/common-issues#rate-limiting). |
 | 500 | Server-side failure | Retry with exponential backoff. If persistent, check the [Status page](/help/status) or contact support. |
 

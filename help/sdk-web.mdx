@@ -29,7 +29,7 @@ await airService.init({ partnerId: "your-partner-id" });
 ### Login dialog does not appear
 
 - The SDK opens an iframe for login. If it doesn't appear:
-  - Check that `Content-Security-Policy` headers allow `frame-src` from `*.air3.com`.
+  - Check your `Content-Security-Policy` for blocked AIR frames. If `frame-src` lists `account-mainnet.air3.com`, add `https://account.air3.com` alongside it.
   - Check for CSS `z-index` conflicts — the iframe may be behind other elements.
   - Disable browser extensions that block iframes or popups.
 

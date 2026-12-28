@@ -17,7 +17,13 @@ After a successful login, `login()` returns an `AirLoginResult`. Its `token` pro
 }
 ```
 
-The same token is available later from `getAccessToken()`. To trust it on your backend, send it as `Authorization: Bearer <token>` and validate it against AIR's JWKS for your environment:
+`getAccessToken()` returns the same **partner access token**. To authenticate requests to your own backend, send it as `Authorization: Bearer <token>` and validate it against AIR's JWKS.
+
+<Warning>
+AIR API user endpoints reject this token with `401`. Use [`getUserInfo()`](#user-information) for the signed-in user's profile and contact AIR if you need more data. Keep sending `x-partner-access-token` on [Agent API routes](/api-reference/agents/introduction#authentication) that explicitly require it.
+</Warning>
+
+Check the JWKS URLs for your environment in the order shown.
 
 | Environment | JWKS, in order |
 | --- | --- |

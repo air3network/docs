@@ -39,6 +39,12 @@ For full setup instructions, key generation, and code examples see [SDK authenti
 
 **API Playground:** Requests from the Try it out playground are sent directly from your browser to the API. Your API must allow CORS from your docs origin (e.g. your Mintlify subdomain or custom domain) for the playground to work. If you see 403 from the playground, check that the API allows the request origin and that your Partner JWT is valid.
 
+## Sign-in requests
+
+If you call the AIR API directly, use a valid `x-partner-id`. A malformed Partner ID returns `400 INVALID_PARAMETER`. When checking an email, include the [`verificationHash` from the corresponding request](/get-started/authentication/login#sign-in-codes).
+
+AIR API user endpoints return `401` if you send the [partner access token](/get-started/authentication/sessions#login-result-token) from `getAccessToken()` as a user token. Contact AIR if you need user data beyond what `getUserInfo()` provides.
+
 ## Credentials
 
 On-demand credential issuance resolves the recipient and stores an issuer-signed, holder-encrypted credential in DStorage. See the [Issuance API Reference](/api-reference/issuance-api) for the `initialize-user` and `dstorage/vcs` endpoints, request and response details, and code examples.

@@ -32,6 +32,8 @@ export const wagmiConfig = createConfig({
 });
 ```
 
+The `chains` setting controls wallet networks only. If you need testnet credentials in production, contact AIR. The connector has no [`credentialNetwork` option](/get-started/environments/about#keep-using-testnet-in-production).
+
 ## Step 2: Wrap your app with WagmiProvider
 
 ```tsx

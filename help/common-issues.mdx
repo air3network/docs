@@ -41,7 +41,7 @@ curl https://your-domain/api/.well-known/jwks
 ### "kid not found"
 
 - The `kid` in your JWT header does not match any key in the JWKS response.
-- If you recently rotated keys, publish the new key to your JWKS endpoint before using it in JWTs.
+- When [rotating partner keys](/get-started/authentication/jwks-endpoint#rotate-partner-signing-keys), publish the new key before signing with it. AIR stops accepting removed keys within one minute.
 
 ### "Missing typ header"
 
@@ -66,5 +66,7 @@ If you see CORS errors when initializing the SDK in a browser:
 - If you are proxying requests, ensure the `Origin` header is forwarded correctly.
 
 ## Rate limiting
+
+For email sign-in, check the [code request limits](/get-started/authentication/login#sign-in-codes) before requesting another code. Requesting another code does not cancel a code already sent.
 
 API endpoints may return `429 Too Many Requests` if you exceed rate limits. Back off and retry with exponential delays. Avoid tight polling loops on the status endpoint — start with 1-second intervals and double each attempt.

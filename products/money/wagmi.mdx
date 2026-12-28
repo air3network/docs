@@ -9,6 +9,8 @@ This package can be used to initialize a [wagmi client](https://wagmi.sh/) that 
 
 ### Initialization
 
+The wagmi `chains` list configures wallet networks. AIR Kit uses mainnet credentials by default in production. The connector does not expose `credentialNetwork`. Contact AIR if you need to [keep using testnet credentials in production](/get-started/environments/about#keep-using-testnet-in-production).
+
 ```ts
 import { http, createConfig, CreateConnectorFn } from "wagmi";
 import { mainnet, sepolia } from "wagmi/chains";

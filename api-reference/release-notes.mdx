@@ -1,7 +1,43 @@
 ---
 title: "Release Notes"
-description: "AIR Kit SDK release notes — version history, new features, breaking changes, deprecations, and migration notes for partners upgrading their integration."
+description: "AIR Kit SDK releases and production updates, including breaking changes, migration steps, and known issues for partners."
 ---
+
+## Production update M16.0.0 (Dec 17, 2026)
+
+**Production now defaults to mainnet credentials.** This change applies to every AIR Kit version, even if you haven’t upgraded. The latest Web SDK at rollout was `1.15.0`.
+
+Testnet partners also receive the shared AIR API, sign-in, and wallet changes. The testnet credential service and testnet Developer Dashboard stayed on the previous release.
+
+### Action required
+
+| Affected integration | What to change |
+| --- | --- |
+| Production apps that omit `credentialNetwork` | The default changed from testnet to mainnet. Users start with an empty mainnet credential identity. Their testnet credentials stay on testnet. [Set up your issuers and programs on mainnet](/get-started/launch-checklist) or [select testnet explicitly](/get-started/environments/about#keep-using-testnet-in-production) with `credentialNetwork: "testnet"` in Web SDK `init()` (1.10.0+). For wagmi or Flutter, contact AIR to stay on testnet. |
+| Android mobile SDK | Production sign-in requires a Google Play installation on a certified device. Sideloaded apps, emulators, and rooted devices cannot sign in. [Test through a Play internal testing track or use staging](/get-started/sdks/flutter/android-setup#production-sign-in). |
+| Direct email or phone code API calls | Return the `verificationHash` from the matching code request when [checking the code](/get-started/authentication/login#sign-in-codes). AIR Kit and the hosted sign-in page already do this. |
+| AIR API user requests authenticated with `getAccessToken()` | These endpoints now return `401`. Stop using the [partner access token](/get-started/authentication/sessions#login-result-token) as a user token. Contact AIR if you need additional user data. |
+
+### Sign-in and API changes
+
+- AIR stops accepting a [partner signing key](/get-started/authentication/jwks-endpoint#rotate-partner-signing-keys) within one minute of its removal from your JWKS, down from ten minutes. Deactivating a partner immediately revokes credential storage access (`401`).
+- An invalid `x-partner-id` now returns `400 INVALID_PARAMETER`.
+- Credential fees were already disabled in production. Recording a verification payment now returns `410`. Other retired credential fee and verifier incentive endpoints return `404`.
+- [Hosted sign-in](/get-started/customization/language#hosted-sign-in) supports `ui_locales` and custom translations through `ssoLocaleUrls` as of Dec 9. Wallet sign-in works again on mainnet.
+- AIR Kit no longer supports standalone passkey sign-in. [Passkey MFA](/get-started/authentication/mfa) is unchanged.
+- [Sign-in code limits](/get-started/authentication/login#sign-in-codes) are now five requests per IP address per hour and 30 per email address or phone number per hour. Requesting another code leaves earlier codes valid. Sign-in emails include the request time and available app, device, location, and IP details.
+
+### Credential and wallet screens
+
+- [Verification](/products/identity/verify#verification-flow) identifies the issuer and lets users choose among matching issuers. Users who need a credential can reopen the issuer's site and see which verifier to return to.
+- After six incorrect PIN attempts, users can [unlock their PIN](/products/money/builtin-ui#pin-unlock) once every 24 hours with a code sent to their verified email address.
+- Wallet confirmations show readable signing fields, a warning for a different chain, and the first and last eight characters of each address. Tap either address to see it in full.
+- Users can now send the maximum fiat amount and trade the displayed minimum. Signing and permission screens no longer cut off controls.
+- AIR Wallet lets users skip the home screen two-factor authentication prompt, update or recover a PIN, and see clearer messages about fees and expired sessions.
+
+### Deprecated account domain
+
+If your Content Security Policy allows `account-mainnet.air3.com`, also allow `account.air3.com`. The next Web SDK will use the latter for both networks. The old domain still works and has no scheduled removal date.
 
 ## **Version 1.13.0**
 
@@ -218,7 +254,7 @@ await airService.init({
 
 If you previously passed `credentialNetwork: "devnet"` (or any Sandbox `credentialNetwork`), remove it. Re-issue test credentials on Testnet or Mainnet as needed.
 
-Moca Chain Mainnet is currently private. For production launches, use the production AIR pages and contact Moca for mainnet access and \$MOCA gas tokens. See [Production mainnet access](/get-started/environments/about#production-mainnet-access).
+Mainnet was private at the time of this release. For current defaults and setup, see [Production mainnet access](/get-started/environments/about#production-mainnet-access).
 
 ---
 

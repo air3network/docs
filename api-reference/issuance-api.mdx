@@ -313,7 +313,7 @@ Example revocation status response:
 | HTTP status | Likely cause | Suggested fix |
 | --- | --- | --- |
 | 400 | Missing/invalid request fields | Verify `partnerJwt`, `holderDid`, `schemaId`, and all encrypted payload fields |
-| 401 | Invalid/expired JWT, JWKS mismatch | Validate signature, `kid`, `typ: "JWT"`, token expiry |
+| 401 | Invalid or expired Partner JWT, JWKS mismatch, or deactivated partner | Validate the signature, `kid`, `typ: "JWT"`, and expiry. Deactivation immediately blocks credential storage, even for unexpired tokens. |
 | 403 | Feature not enabled or schema not allowed | Enable feature in dashboard, verify schema ownership |
 | 404 | Unknown issuer/program/user | Recheck IDs and recipient email in dashboard |
 | 409 | `externalId` reused with different content, or consent rejected | Resend identical bytes on retry; use a new `externalId` for new content; check user consent |

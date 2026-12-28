@@ -104,6 +104,12 @@ curl https://app.example.com/api/.well-known/jwks
 # → { "keys": [ { "kty": "RSA", "kid": "<your-partner-id>", "alg": "RS256", ... } ] }
 ```
 
+## Rotate partner signing keys
+
+AIR stops accepting a partner signing key within one minute after you remove it from your JWKS. For a planned rotation, publish the new public key with a new `kid`, switch to signing Partner JWTs with the new key, then remove the old key after outstanding JWTs expire.
+
+Issuer signing keys have a different lifetime. Keep them available while the credentials they signed are valid. See [Rotation guidance](/technicals/architecture/keys-and-cryptography#rotation-guidance).
+
 ## Local development (HTTPS tunnel)
 
 To test any AIR Kit flow locally, always run your app behind an HTTPS tunnel. AIR Kit only runs on HTTPS origins whitelisted under **Account → Domains**.

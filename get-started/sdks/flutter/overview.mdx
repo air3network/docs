@@ -15,7 +15,9 @@ On Flutter, sign-in uses `login` with a **Partner JWT** (`authToken`) after `ini
 
 ## Environment and dashboard
 
-Use the [Developer Dashboard](https://developers.sandbox.air3.com/dashboard) for partner ID, programs, and configuration. Environment values match [Environments](/get-started/environments/about) (`Environment.sandbox`, `production`, etc.).
+Use `Environment.sandbox` with the [sandbox Dashboard](https://developers.sandbox.air3.com/dashboard) for testnet development. Use `Environment.production` with the [production Dashboard](https://developers.air3.com/dashboard) for mainnet. Flutter does not expose `credentialNetwork`. Contact AIR if you need to [keep using testnet in production](/get-started/environments/about#keep-using-testnet-in-production).
+
+On Android, [production sign-in](/get-started/sdks/flutter/android-setup#production-sign-in) requires an app installed from Google Play on a certified device.
 
 ## Troubleshooting
 

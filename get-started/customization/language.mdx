@@ -6,6 +6,10 @@ description: "Choose AIR Kit languages, customize copy with hosted JSON, and set
 
 AIR Kit includes English (`en`), Japanese (`ja`), Korean (`ko`), Turkish (`tr`), and Vietnamese (`vi`). English is always the fallback for missing translations. To override copy or add languages, host JSON files and register them through `localeUrls` in partner configuration. The SDK selects the language; it does not accept translation strings.
 
+## Hosted sign-in
+
+For Sign in with AIR, pass `ui_locales` in the authorization request to choose the hosted page's language. For example, use `ui_locales=ja` for Japanese. To customize the wording, ask AIR to configure `ssoLocaleUrls` for your client.
+
 ## How language selection works
 
 AIR Kit selects the language in this order:
@@ -24,7 +28,7 @@ Set these fields through partner configuration (backend or dashboard), separate 
 
 | Field | Purpose |
 | --- | --- |
-| `localeUrls` | Recommended: locale code → JSON URL, with one combined file per language for all AIR Kit interfaces. |
+| `localeUrls` | Recommended: locale code → JSON URL, with one combined file per language for AIR Kit SDK screens. |
 | `defaultLocale` | Fallback language when no SDK or browser language is selected. Defaults to `en`. |
 | `supportedLocales` | Allowed languages. Empty means no restriction, including bundled languages. A non-empty list rejects other locales; use it to opt out of a bundled language. English remains the fallback. |
 | `disableBrowserLocaleDetection` | Ignore browser language preferences and use `defaultLocale`, unless the SDK sets a locale. |

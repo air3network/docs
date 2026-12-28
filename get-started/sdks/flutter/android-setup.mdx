@@ -8,6 +8,12 @@ description: "Configure Android for AIR Kit Flutter — Digital Asset Links, And
 - Android Gradle Plugin and Kotlin versions supported by your Flutter template
 - **`minSdk` 26** and **`compileSdk` 34** (required for AIR Kit)
 
+## Production sign-in
+
+Users must install your app from Google Play on a certified Android device to sign in to production. Sideloaded APKs, emulators, and rooted devices cannot sign in to production.
+
+For production testing, publish the build to a Google Play internal testing track and install it from Play on a certified device. For other test builds, use staging.
+
 ## Asset statements (Digital Asset Links)
 
 Create or edit `android/app/src/main/res/values/strings.xml`:

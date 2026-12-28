@@ -13,8 +13,7 @@ type LoginMethod =
   | "passwordless" // Email-based passwordless login
   | "passwordlessToggle" // Email input revealed behind a link
   | "google" // Google OAuth login
-  | "wallet" // Wallet connection login
-  | "passkey"; // Passkey login
+  | "wallet"; // Wallet connection login
 ```
 
 **Available Options:**
@@ -23,7 +22,8 @@ type LoginMethod =
 - **`passwordlessToggle`**: Same as `passwordless`, but the input starts collapsed behind a link and appears once the user taps it. Useful when you want social or wallet login to be the visually dominant option
 - **`google`**: Google OAuth login integration
 - **`wallet`**: Wallet-based authentication. Requires [EOA wallet authentication](/get-started/authentication/login#eoa-wallet-authentication-optional-add-on), which the AIR team enables on request.
-- **`passkey`**: Passkey login
+
+Passkeys are used for [multi-factor authentication](/get-started/authentication/mfa). Remove `"passkey"` from `loginMethods` if your configuration still lists it.
 
 **Example Configuration:**
 

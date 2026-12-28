@@ -6,7 +6,7 @@ description: "Keep AIR Kit sandbox and production separate: match chains to envi
 
 ## Match the chain to the environment
 
-Sandbox always uses Moca Chain Testnet. Production uses Moca Chain mainnet when you set `credentialNetwork: "mainnet"`. If your app's chain does not match its build environment, you can hit unexpected errors. See [Environments](/get-started/environments/about) for the full mapping.
+Sandbox always uses testnet. Production defaults to mainnet. If your production app still uses testnet credentials, [select testnet explicitly](/get-started/environments/about#keep-using-testnet-in-production). Check that your issuer, schemas, and verification programs all use the same credential network.
 
 ## Treat credentials as network-specific
 

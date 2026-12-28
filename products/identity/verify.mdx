@@ -10,10 +10,12 @@ Most programs accept SD-JWT VC credentials, the default format. Iden3 programs a
 ## Verification flow
 
 1. **Start verification** — the verifier starts a session with a `programId`. The program defines what to check and how.
-2. **Consent + discovery** — the SDK requests the holder's consent and loads the matching encrypted credential from DStorage.
+2. **Credential selection and consent** — AIR Kit shows the issuer and requested claims. If credentials from several issuers match, the holder chooses which issuer to use before approving disclosure.
 3. **Presentation** — the holder decrypts the credential and discloses only the requested claims. For SD-JWT credentials with a holder key, the holder also signs a key-binding JWT over your `nonce`. Iden3 programs generate a zero-knowledge proof instead where required.
 4. **Verification** — the presentation is checked against the program's settings off-chain. Iden3 programs can also record the proof on-chain.
 5. **Result** — on success the SDK returns a W3C **Verifiable Presentation** containing the disclosed credential. Verify it again on your backend before you act on it.
+
+If the holder needs a credential, AIR Kit shows the issuer's name and logo before directing the holder to the issuer. A link lets the holder reopen the issuer's site. The [issuance screens](/products/identity/issuing-credentials#sdk-issuance) identify the verifier to return to.
 
 ```mermaid
 sequenceDiagram
@@ -23,7 +25,11 @@ sequenceDiagram
     participant User as Holder
     participant DS as Encrypted DStorage
     Verifier->>SDK: Start verification (programId)
-    SDK->>User: Request consent + requested claims
+    SDK->>User: Show issuer and requested claims
+    opt Multiple matching issuers
+        User->>SDK: Choose issuer
+    end
+    User->>SDK: Approve disclosure
     SDK->>DS: Load matching encrypted credential
     DS-->>SDK: Encrypted credential
     User->>User: Decrypt credential

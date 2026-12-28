@@ -48,6 +48,12 @@ Calling `login()` opens the AIR Kit login dialog with your enabled login methods
 
 After login, see [Sessions & user info](/get-started/authentication/sessions).
 
+## Sign-in codes
+
+AIR Kit and the hosted sign-in page handle code verification automatically. If you call the AIR API directly for email sign-in, keep the `verificationHash` from each code request. Send it back with the corresponding code when you verify it. A new request does not invalidate earlier codes.
+
+AIR limits code requests to five per hour per IP address, with a total of 30 per hour per email address. Sign-in emails show the request time and, when available, the app, device, location, and IP address.
+
 ## EOA Wallet Authentication (optional add-on)
 
 EOA-based authentication is available as an optional customization on top of the default AIR Account login flow.

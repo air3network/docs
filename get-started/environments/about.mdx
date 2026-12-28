@@ -1,21 +1,21 @@
 ---
 title: "Sandbox and Production environments"
 sidebarTitle: "About"
-description: "Switch between AIR Kit Sandbox and Production environments — Sandbox uses Moca Chain Testnet; Production supports Testnet or Moca Chain mainnet."
+description: "Choose the AIR Kit credential network. Sandbox always uses testnet. Production defaults to mainnet and supports an explicit testnet override on Web."
 ---
 
-| Environment | Moca Chain | Purpose | Developer Dashboard |
-| ----------------- | ------------------------------------ | ---------------------------------------- | ------------------------------------------- |
-| Development + Testing | Testnet (222888) | Partners still on Testnet credentials | https://developers.sandbox.air3.com/dashboard |
-| Production + `credentialNetwork: "mainnet"` | Mainnet (2288) | Production launches | https://developers.air3.com/dashboard |
+| Environment | Default credential network | Web SDK configuration |
+| --- | --- | --- |
+| [Sandbox](https://developers.sandbox.air3.com/dashboard) | Testnet (222888) only | Use `BUILD_ENV.SANDBOX` and omit `credentialNetwork`. |
+| [Production](https://developers.air3.com/dashboard) | Mainnet (2288) | Use `BUILD_ENV.PRODUCTION`. Omit `credentialNetwork` or set it to `"mainnet"` for mainnet. |
 
 ## Production mainnet access
 
-Moca Chain mainnet is live. Production launches use the production AIR pages, including the [production Developer Dashboard](https://developers.air3.com/dashboard), and configure AIR Kit with `BUILD_ENV.PRODUCTION` and `credentialNetwork: "mainnet"`.
+On December 17, 2026, the production default changed from testnet to mainnet for every SDK version. If you omit `credentialNetwork`, users who previously held only testnet credentials start with an empty credential identity on mainnet. Their existing credentials remain on testnet.
 
-Production is self-serve for SD-JWT credentials: register your issuer, schemas, and programs in the production Dashboard the same way you did in sandbox. To use Iden3 credentials in production, contact the AIR team; see [Issue Iden3 credentials](/products/identity/iden3/issuing).
+For SD-JWT credentials, register your issuer, schemas, and programs in the production Dashboard. For [Iden3 credentials](/products/identity/iden3/issuing), contact the AIR team to enable production access.
 
-For every step and a go-live checklist, see [Launch checklist](/get-started/launch-checklist). See [Moca Chain network information](/technicals/mocachain/network-information) for RPC and explorer URLs.
+Follow the [launch checklist](/get-started/launch-checklist) to set up mainnet and reissue credentials there.
 
 <Card
   title="Need \$MOCA for gas?"
@@ -25,6 +25,20 @@ For every step and a go-live checklist, see [Launch checklist](/get-started/laun
 >
   \$MOCA is the gas token on Moca Chain mainnet. See how to bridge or buy it.
 </Card>
+
+### Keep using testnet in production
+
+With Web SDK 1.10.0 or later, select testnet explicitly when you initialize AIR Kit with your production Partner ID.
+
+```js
+await airService.init({
+  buildEnv: BUILD_ENV.PRODUCTION,
+  credentialNetwork: "testnet",
+  enableLogging: false,
+});
+```
+
+The wagmi connector and Flutter SDK do not expose `credentialNetwork`. Contact AIR if you need to keep using testnet in production with either integration.
 
 ## Initializing AirService with the correct environment
 
@@ -51,12 +65,11 @@ await airService.init({
 ```js
 await airService.init({
   buildEnv: BUILD_ENV.PRODUCTION,
-  credentialNetwork: "mainnet",
-  enableLogging: true
+  enableLogging: false
 });
 ```
 
-`credentialNetwork` is only accepted when `buildEnv` is `BUILD_ENV.PRODUCTION`. Values: `"testnet"` | `"mainnet"`.
+This example uses the mainnet default. Only production accepts `credentialNetwork`.
 
 </Tab>
 
